@@ -72,7 +72,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
       file.type === 'application/ogg';
 
     if (!validExt && !validMime) {
-      setErrorMsg('Selecciona un archivo de audio válido en formato MP3, WAV u OGG.');
+      setErrorMsg('Please select a valid audio file in MP3, WAV, or OGG format.');
       return;
     }
 
@@ -102,7 +102,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
         setTitle(cleanName);
       }
     } catch {
-      setErrorMsg('No se pudo decodificar este archivo de audio. Prueba otro MP3, WAV u OGG.');
+      setErrorMsg('Could not decode this audio file. Try another MP3, WAV, or OGG.');
     } finally {
       setIsDecoding(false);
     }
@@ -115,7 +115,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
       const dataUrl = await resizeCoverImageToDataUrl(file);
       setCoverImage(dataUrl);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'No se pudo procesar la imagen de portada.');
+      setErrorMsg(err instanceof Error ? err.message : 'Could not process cover image.');
     } finally {
       if (coverInputRef.current) coverInputRef.current.value = '';
     }
@@ -125,7 +125,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
     if (!file) return;
     setErrorMsg(null);
     if (!isSupportedVideoFile(file)) {
-      setErrorMsg('Selecciona un video válido (MP4, WebM, MOV o M4V).');
+      setErrorMsg('Please select a valid video file (MP4, WebM, MOV, or M4V).');
       return;
     }
     try {
@@ -136,7 +136,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
         data,
       });
     } catch {
-      setErrorMsg('No se pudo cargar el archivo de video seleccionado.');
+      setErrorMsg('Could not load selected video file.');
     } finally {
       if (videoInputRef.current) videoInputRef.current.value = '';
     }
@@ -145,12 +145,12 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!audioFile) {
-      setErrorMsg('Debes subir un archivo MP3, WAV u OGG para componer tu nivel.');
+      setErrorMsg('You must upload an MP3, WAV, or OGG file to compose your level.');
       return;
     }
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setErrorMsg('Escribe un título para el nivel.');
+      setErrorMsg('Enter a title for the level.');
       return;
     }
 
@@ -202,7 +202,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
 
       await onCreated(level, audioRecord, audioFile.peaks, videoRecord);
     } catch {
-      setErrorMsg('No se pudo guardar el nivel en el almacenamiento local.');
+      setErrorMsg('Could not save level to local storage.');
       setIsSaving(false);
     }
   };
@@ -211,10 +211,10 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
     <main className="w-full px-3.5 py-4 sm:px-5 sm:py-6">
       <div className="mb-5 border-b border-[#E5E5E5] pb-4">
         <h1 className="font-display text-xl font-bold tracking-tight text-[#0A0A0A] [text-wrap:balance] sm:text-2xl">
-          Componer nuevo nivel desde cero
+          Compose new level from scratch
         </h1>
         <p className="mt-1.5 text-xs sm:text-sm text-[#525252]">
-          Sube tu archivo MP3, WAV u OGG, personaliza su portada, dificultad o video de fondo y abre el editor táctil.
+          Upload your MP3, WAV, or OGG file, customize cover art, difficulty, or background video, and launch the touch editor.
         </p>
       </div>
 
@@ -222,7 +222,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
         {/* Audio Upload */}
         <div>
           <label className="block text-sm font-semibold text-[#0A0A0A]">
-            1. Pista de audio (MP3, WAV u OGG)
+            1. Audio track (MP3, WAV, or OGG)
           </label>
           <input
             ref={fileInputRef}
@@ -239,7 +239,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
           >
             {isDecoding ? (
               <span className="text-sm font-medium text-[#0A0A0A]">
-                Analizando forma de onda del audio...
+                Analyzing audio waveform...
               </span>
             ) : audioFile ? (
               <div className="flex flex-col items-center gap-1.5">
@@ -248,17 +248,17 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                   {audioFile.fileName}
                 </span>
                 <span className="font-mono text-xs tabular-nums text-[#525252]">
-                  Duración: {formatTime(audioFile.duration)} · Toca para cambiar archivo
+                  Duration: {formatTime(audioFile.duration)} · Tap to change file
                 </span>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-2">
                 <Upload className="h-5 w-5 text-[#0A0A0A]" />
                 <span className="text-sm font-medium text-[#0A0A0A]">
-                  Seleccionar archivo MP3, WAV u OGG del dispositivo
+                  Select MP3, WAV, or OGG file from device
                 </span>
                 <span className="text-xs text-[#525252]">
-                  El archivo se guarda localmente en este navegador mediante IndexedDB
+                  The file is stored locally in this browser via IndexedDB
                 </span>
               </div>
             )}
@@ -269,7 +269,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
         <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-start">
           <div>
             <span className="block text-sm font-semibold text-[#0A0A0A]">
-              Portada (opcional)
+              Cover art (optional)
             </span>
             <input
               ref={coverInputRef}
@@ -283,18 +283,18 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
                 className="flex h-24 w-24 items-center justify-center overflow-hidden border border-dashed border-[#A3A3A3] bg-[#FAFAFA] cursor-pointer hover:border-[#0A0A0A]"
-                title="Subir imagen de portada"
+                title="Upload cover image"
               >
                 {coverImage ? (
                   <img
                     src={coverImage}
-                    alt="Portada"
+                    alt="Cover"
                     className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-1 text-[#525252]">
                     <ImageIcon className="h-5 w-5" />
-                    <span className="text-[11px]">Subir</span>
+                    <span className="text-[11px]">Upload</span>
                   </div>
                 )}
               </button>
@@ -305,7 +305,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                   className="inline-flex items-center gap-1 text-xs text-[#525252] cursor-pointer hover:text-[#0A0A0A]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Quitar</span>
+                  <span>Remove</span>
                 </button>
               )}
             </div>
@@ -314,14 +314,14 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
           <div className="space-y-4 min-w-0">
             <div>
               <label htmlFor="level-title" className="block text-sm font-semibold text-[#0A0A0A]">
-                2. Título del nivel
+                2. Level title
               </label>
               <input
                 id="level-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ej. Estudio en tinta #1"
+                placeholder="e.g. Ink Study #1"
                 maxLength={80}
                 className="mt-2 w-full border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none"
               />
@@ -330,14 +330,14 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="level-author" className="block text-xs font-semibold text-[#0A0A0A]">
-                  Autor / Creador (opcional)
+                  Author / Creator (optional)
                 </label>
                 <input
                   id="level-author"
                   type="text"
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="Tu nombre o alias"
+                  placeholder="Your name or alias"
                   maxLength={48}
                   className="mt-1.5 w-full border border-[#D4D4D4] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none"
                 />
@@ -345,7 +345,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
 
               <div>
                 <span className="block text-xs font-semibold text-[#0A0A0A]">
-                  Dificultad
+                  Difficulty
                 </span>
                 <div className="mt-1.5 grid grid-cols-4 border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {LEVEL_DIFFICULTY_OPTIONS.map((opt) => (
@@ -371,7 +371,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
         {/* Mode selection */}
         <div>
           <span className="block text-sm font-semibold text-[#0A0A0A]">
-            3. Modo de juego y editor
+            3. Gameplay mode and editor
           </span>
           <div className="mt-2.5 grid gap-4 sm:grid-cols-2">
             <button
@@ -383,13 +383,13 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                   : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] hover:border-[#0A0A0A]'
               }`}
             >
-              <div className="font-display text-base font-semibold">8 Direcciones</div>
+              <div className="font-display text-base font-semibold">8 Directions</div>
               <p
                 className={`mt-1.5 text-xs leading-relaxed ${
                   mode === 'directions' ? 'text-[#D4D4D4]' : 'text-[#525252]'
                 }`}
               >
-                Desliza hacia cualquiera de las 8 direcciones al ritmo de la música. Incluye editor visual sobre línea de tiempo.
+                Swipe toward any of the 8 directions in rhythm. Includes visual timeline editor.
               </p>
             </button>
 
@@ -403,14 +403,14 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
               }`}
             >
               <div className="font-display text-base font-semibold">
-                Dibujar en Tiempo Real
+                Real-Time Drawing
               </div>
               <p
                 className={`mt-1.5 text-xs leading-relaxed ${
                   mode === 'draw' ? 'text-[#D4D4D4]' : 'text-[#525252]'
                 }`}
               >
-                Trazos continuos en tiempo real con corredor adaptable. Editor limitado a grabar en vivo, borrar partes y redibujar.
+                Continuous real-time strokes with an adaptive corridor. Editor records live, allows erasing segments, and redrawing.
               </p>
             </button>
           </div>
@@ -421,7 +421,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
           {mode === 'directions' && (
             <div>
               <label htmlFor="level-bpm" className="block text-sm font-semibold text-[#0A0A0A]">
-                4. Tempo de referencia (BPM)
+                4. Reference tempo (BPM)
               </label>
               <input
                 id="level-bpm"
@@ -437,7 +437,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
 
           <div className={mode === 'draw' ? 'sm:col-span-2' : ''}>
             <span className="block text-sm font-semibold text-[#0A0A0A]">
-              {mode === 'directions' ? '5.' : '4.'} Video de fondo (opcional)
+              {mode === 'directions' ? '5.' : '4.'} Background video (optional)
             </span>
             <input
               ref={videoInputRef}
@@ -461,13 +461,13 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                     className="inline-flex items-center gap-1 text-xs text-[#525252] shrink-0 cursor-pointer hover:text-[#0A0A0A]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>Quitar</span>
+                    <span>Remove</span>
                   </button>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between text-[11px] text-[#525252]">
-                    <span>Visibilidad del video</span>
+                    <span>Video visibility</span>
                     <span className="font-mono tabular-nums">{videoOpacity}%</span>
                   </div>
                   <input
@@ -488,7 +488,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                     onChange={(e) => setVideoMuted(e.target.checked)}
                     className="accent-[#0A0A0A]"
                   />
-                  <span>Silenciar audio propio del video</span>
+                  <span>Mute video's own audio</span>
                 </label>
               </div>
             ) : (
@@ -498,7 +498,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                 className="mt-2 flex w-full items-center justify-center gap-2 border border-dashed border-[#A3A3A3] bg-[#FAFAFA] px-4 py-2.5 text-xs font-medium text-[#0A0A0A] cursor-pointer hover:border-[#0A0A0A] hover:bg-[#F3F3F3]"
               >
                 <Film className="h-4 w-4" />
-                <span>Subir MP4, WebM o MOV</span>
+                <span>Upload MP4, WebM, or MOV</span>
               </button>
             )}
           </div>
@@ -516,7 +516,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
             onClick={onCancel}
             className="rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5] sm:py-2"
           >
-            Cancelar
+            Cancel
           </button>
           <button
             type="submit"
@@ -527,7 +527,7 @@ export function CreateLevelView({ onCancel, onCreated }: CreateLevelViewProps) {
                 : 'bg-[#0A0A0A] text-[#FFFFFF] cursor-pointer hover:bg-[#262626]'
             }`}
           >
-            {isSaving ? 'Guardando...' : 'Crear y abrir editor'}
+            {isSaving ? 'Saving...' : 'Create and open editor'}
           </button>
         </div>
       </form>

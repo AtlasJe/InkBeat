@@ -1,77 +1,77 @@
 # InkBeat
 
-Juego de ritmo táctil y con lápiz óptico diseñado para móvil y tablet, ambientado en estética de tinta y caligrafía. No incluye pistas prehechas: cada nivel se compone desde cero subiendo tus propios archivos de audio locales (MP3, WAV u OGG).
+A stylus and touch rhythm game designed for mobile and tablet, set in a monochrome sumi-e ink and calligraphy aesthetic. It includes no pre-made music tracks: each level is composed from scratch by uploading your own local audio files (MP3, WAV, or OGG).
 
 ---
 
-## Características
+## Features
 
-- **Dos modos de juego y composición:**
-  - **8 Direcciones:** Desliza en 8 sentidos cardinales y diagonales al compás de la música.
-  - **Dibujar en Tiempo Real:** Caligrafía rítmica continua siguiendo corredores adaptables con soporte para cambios de velocidad y pausas.
-- **Editores integrados:**
-  - Forma de onda del audio y línea de tiempo interactiva.
-  - Ajuste de BPM, división de rejilla, metrónomo y grabación directa con pad táctil.
-  - Deshacer/rehacer y herramientas para copiar compases o recortar tramos.
-- **Personalización de niveles:**
-  - Asignación de portada, autor y dificultad (*Fácil, Normal, Difícil, Maestro*).
-  - Compatibilidad con videos de fondo (MP4, WebM, MOV) con opacidad ajustable y opción de silenciar su audio.
-- **Estudio de pinceles (Pen Studio):**
-  - Personalización profunda: formas de punta, textura de papel, remates, flujo, dinámicas de velocidad/presión y paleta de colores.
-  - Exportación e importación de pinceles en formato `.sumibrush`, paquetes personalizados `.sumipack` y tarjetas escaneables en código QR (PNG).
-- **Biblioteca y persistencia:**
-  - Almacenamiento 100% local en el dispositivo a través de IndexedDB (no requiere cuenta ni servidores externos).
-  - Exportación e importación de niveles individuales o bibliotecas completas en `.sumibeat.json`.
-- **PWA instalable:**
-  - Funciona sin conexión una vez instalada en Android, iPadOS o iOS.
-  - Interfaz ergonómica pensada para pantallas táctiles y tablets con lápices ópticos (Apple Pencil, S Pen).
+- **Two gameplay and composing modes:**
+  - **8 Directions:** Swipe in 8 cardinal and diagonal directions in rhythm to the music.
+  - **Real-Time Drawing:** Continuous rhythmic calligraphy following adaptive corridors with support for pauses and speed changes.
+- **Built-in editors:**
+  - Interactive audio waveform and timeline.
+  - BPM reference tempo, grid subdivision, metronome, and live recording with a touch pad.
+  - Undo/redo history, measure copying, and segment erasing.
+- **Level customization:**
+  - Custom cover art, title, author, and difficulty rating (*Easy, Normal, Hard, Master*).
+  - Background video support (MP4, WebM, MOV) with adjustable opacity and audio muting.
+- **Pen Studio:**
+  - Deep stroke customization: nib shapes, washi/linen paper textures, line caps, ink flow, velocity/pressure dynamics, and color palettes.
+  - Export and import custom brushes via `.sumibrush` files, bundled `.sumipack` collections, and scannable QR card images (PNG).
+- **Library and local storage:**
+  - 100% on-device storage using IndexedDB (no external server or account required).
+  - Export and import individual levels or complete libraries as `.sumibeat.json` files.
+- **Installable PWA:**
+  - Fully functional offline once installed on Android, iPadOS, or iOS.
+  - Ergonomic layout tailored specifically for touchscreens and tablet styluses (Apple Pencil, S Pen).
 
 ---
 
-## Tecnologías utilizadas
+## Tech Stack
 
 - **Framework:** React 19 + TypeScript
-- **Empaquetador y entorno:** Vite 8
-- **Estilos:** Tailwind CSS v4
-- **Audio:** Web Audio API (análisis de forma de onda, reproducción precisa y efectos de sonido generados en tiempo real)
-- **Renderizado:** HTML5 Canvas
-- **PWA:** `vite-plugin-pwa` con Workbox
-- **Almacenamiento:** IndexedDB
+- **Bundler:** Vite 8
+- **Styles:** Tailwind CSS v4
+- **Audio:** Web Audio API (waveform analysis, accurate scheduling, and procedural sound effects)
+- **Rendering:** HTML5 Canvas
+- **PWA:** `vite-plugin-pwa` with Workbox
+- **Storage:** IndexedDB
 
 ---
 
-## Instalación y desarrollo local
+## Local Development
 
-1. Clona el repositorio:
+1. Clone the repository:
    ```bash
-   git clone https://github.com/tu-usuario/tu-repositorio.git
-   cd tu-repositorio
+   git clone https://github.com/your-username/your-repo.git
+   cd your-repo
    ```
 
-2. Instala las dependencias:
+2. Install dependencies:
    ```bash
    npm install --legacy-peer-deps
    ```
 
-3. Inicia el servidor de desarrollo:
+3. Start the local development server:
    ```bash
    npm run dev
    ```
 
-4. Abre `http://localhost:3000` en tu navegador móvil o emulador táctil.
+4. Open `http://localhost:3000` in your mobile browser or device emulator.
 
 ---
 
-## Compilación y despliegue en GitHub Pages
+## Building and GitHub Pages Deployment
 
-El proyecto incluye un flujo de trabajo automatizado en `.github/workflows/deploy.yml`.
+An automated workflow is provided in `.github/workflows/deploy.yml`.
 
-1. Sube tu código a la rama `main`:
+1. Push your code to the `main` branch:
    ```bash
    git add .
-   git commit -m "Publicar InkBeat"
+   git commit -m "Publish InkBeat"
    git push origin main
    ```
-2. En GitHub ve a **Settings** → **Pages**.
-3. En **Build and deployment** / **Source**, selecciona **GitHub Actions**.
-4. La página se compilará y desplegará automáticamente en la dirección de GitHub Pages de tu repositorio.
+2. In your GitHub repository, navigate to **Settings** → **Pages**.
+3. Under **Build and deployment** / **Source**, select **GitHub Actions**.
+4. The workflow will automatically compile and publish your site at your repository's GitHub Pages URL.

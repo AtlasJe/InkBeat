@@ -41,7 +41,7 @@ export function PWAInstallButton({ compact = false, fullWidth = false }: PWAInst
         }`}
       >
         <Download className="h-3.5 w-3.5 shrink-0" />
-        <span>{compact ? 'Instalar' : 'Instalar app'}</span>
+        <span>{compact ? 'Install' : 'Install app'}</span>
       </button>
 
       {showGuideModal && (
@@ -51,13 +51,13 @@ export function PWAInstallButton({ compact = false, fullWidth = false }: PWAInst
               <div className="flex items-center gap-2">
                 <Smartphone className="h-4 w-4 text-[#0A0A0A]" />
                 <h3 className="font-display text-base font-bold text-[#0A0A0A]">
-                  Instalar InkBeat en móvil o tablet
+                  Install InkBeat on mobile or tablet
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuideModal(false)}
-                aria-label="Cerrar"
+                aria-label="Close"
                 className="inline-flex h-8 w-8 items-center justify-center text-[#525252] cursor-pointer hover:text-[#0A0A0A]"
               >
                 <X className="h-4 w-4" />
@@ -72,13 +72,13 @@ export function PWAInstallButton({ compact = false, fullWidth = false }: PWAInst
                   </div>
                   <ol className="mt-2 space-y-1.5 text-xs">
                     <li className="flex items-center gap-1.5">
-                      <span>1. Pulsa</span>
+                      <span>1. Tap</span>
                       <Share className="inline h-3.5 w-3.5 shrink-0" />
-                      <strong>Compartir</strong>
-                      <span>en la barra de Safari.</span>
+                      <strong>Share</strong>
+                      <span>in Safari toolbar.</span>
                     </li>
                     <li>
-                      2. Elige <strong>Añadir a pantalla de inicio</strong> y confirma.
+                      2. Choose <strong>Add to Home Screen</strong> and confirm.
                     </li>
                   </ol>
                 </div>
@@ -89,13 +89,13 @@ export function PWAInstallButton({ compact = false, fullWidth = false }: PWAInst
                   </div>
                   <ol className="mt-2 space-y-1.5 text-xs">
                     <li className="flex items-center gap-1.5">
-                      <span>1. Pulsa el menú</span>
+                      <span>1. Tap the menu</span>
                       <MoreVertical className="inline h-3.5 w-3.5 shrink-0" />
-                      <span>arriba a la derecha del navegador.</span>
+                      <span>in the top-right corner.</span>
                     </li>
                     <li>
-                      2. Toca <strong>Instalar aplicación</strong> o{' '}
-                      <strong>Añadir a pantalla de inicio</strong>.
+                      2. Tap <strong>Install app</strong> or{' '}
+                      <strong>Add to Home screen</strong>.
                     </li>
                   </ol>
                 </div>
@@ -103,14 +103,14 @@ export function PWAInstallButton({ compact = false, fullWidth = false }: PWAInst
 
               {!isIOS && (
                 <div className="border border-[#E5E5E5] bg-[#FFFFFF] p-3 text-[11px] text-[#525252]">
-                  <strong className="text-[#0A0A0A]">¿Usas iPhone o iPad?</strong> En Safari pulsa{' '}
-                  <strong className="text-[#0A0A0A]">Compartir</strong> y luego{' '}
-                  <strong className="text-[#0A0A0A]">Añadir a pantalla de inicio</strong>.
+                  <strong className="text-[#0A0A0A]">Using iPhone or iPad?</strong> In Safari tap{' '}
+                  <strong className="text-[#0A0A0A]">Share</strong> and then{' '}
+                  <strong className="text-[#0A0A0A]">Add to Home Screen</strong>.
                 </div>
               )}
 
               <p className="text-[11px] text-[#737373]">
-                Si estás abriendo InkBeat dentro de una vista previa integrada, ábrelo primero en una pestaña propia de tu navegador móvil para completar la instalación sin conexión.
+                If you opened InkBeat inside an embedded preview, open it directly in a mobile browser tab first to install it for offline use.
               </p>
             </div>
 
@@ -119,7 +119,7 @@ export function PWAInstallButton({ compact = false, fullWidth = false }: PWAInst
               onClick={() => setShowGuideModal(false)}
               className="mt-4 min-h-[44px] w-full rounded-md bg-[#0A0A0A] py-2.5 text-xs font-semibold text-[#FFFFFF] cursor-pointer hover:bg-[#262626]"
             >
-              Entendido
+              Got it
             </button>
           </div>
         </div>
@@ -151,7 +151,7 @@ export function OfflineIndicator() {
   return (
     <div className="fixed bottom-20 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 border border-[#0A0A0A] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shadow-sm">
       <WifiOff className="h-3.5 w-3.5 shrink-0" />
-      <span>Sin conexión · Niveles locales activos</span>
+      <span>Offline mode · Local levels active</span>
     </div>
   );
 }

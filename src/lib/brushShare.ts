@@ -334,11 +334,11 @@ export async function downloadBrushQRCardPng(
   ctx.fillStyle = '#525252';
   ctx.font = '500 11px "DM Sans", sans-serif';
   ctx.fillText(
-    `Color ${colorHex} · Estabilizador ${cfg.stabilizer}`,
+    `Color ${colorHex} · Stabilizer ${cfg.stabilizer}`,
     leftX,
     270
   );
-  ctx.fillText('Importa esta tarjeta QR directamente en InkBeat.', leftX, 298);
+  ctx.fillText('Import this QR card directly into InkBeat.', leftX, 298);
 
   // Right column: Crisp scannable QR code
   const qrCanvas = document.createElement('canvas');
@@ -353,13 +353,13 @@ export async function downloadBrushQRCardPng(
   ctx.fillStyle = '#525252';
   ctx.font = '600 10px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('ESCANEA O IMPORTA PNG', qrX + 112, 300);
+  ctx.fillText('SCAN OR IMPORT PNG', qrX + 112, 300);
 
   const slug =
     cleanName
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, '-')
-      .replace(/^-|-$/g, '') || 'pincel';
+      .replace(/^-|-$/g, '') || 'brush';
 
   const url = card.toDataURL('image/png');
   const a = document.createElement('a');
@@ -378,7 +378,7 @@ export async function decodeBrushFromQRImage(
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('No se pudo cargar la imagen'));
+      el.onerror = () => reject(new Error('Could not load image'));
       el.src = url;
     });
 

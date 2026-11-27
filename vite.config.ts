@@ -28,7 +28,7 @@ export default defineConfig(() => {
           name: 'InkBeat',
           short_name: 'InkBeat',
           description:
-            'Juego de ritmo táctil y con lápiz óptico en tinta con modo de 8 direcciones, dibujo en tiempo real y estudio de pinceles.',
+            'Touch and stylus rhythm game in ink style with 8-direction mode, real-time drawing, and pen studio.',
           theme_color: '#FFFFFF',
           background_color: '#FFFFFF',
           display: 'standalone',

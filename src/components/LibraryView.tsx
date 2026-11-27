@@ -53,29 +53,29 @@ interface LibraryViewProps {
 }
 
 const WIDTH_OPTIONS: Array<{ value: CorridorWidthScale; label: string }> = [
-  { value: 0.55, label: 'Muy estrecho' },
-  { value: 0.75, label: 'Estrecho' },
+  { value: 0.55, label: 'Very Narrow' },
+  { value: 0.75, label: 'Narrow' },
   { value: 1.0, label: 'Normal' },
-  { value: 1.35, label: 'Amplio' },
-  { value: 1.75, label: 'Muy amplio' },
+  { value: 1.35, label: 'Wide' },
+  { value: 1.75, label: 'Very Wide' },
 ];
 
 const INK_OPTIONS: Array<{ value: InkTrailMode; label: string }> = [
-  { value: 'fast-fade', label: 'Desvanece rápido' },
-  { value: 'persistent', label: 'Tinta fija' },
-  { value: 'off', label: 'Sin rastro' },
+  { value: 'fast-fade', label: 'Fast Fade' },
+  { value: 'persistent', label: 'Persistent Ink' },
+  { value: 'off', label: 'No Trail' },
 ];
 
 const SPEED_OPTIONS: Array<{ value: PlaybackRateOption; label: string }> = [
-  { value: 0.75, label: '0.75x Práctica' },
+  { value: 0.75, label: '0.75x Practice' },
   { value: 1, label: '1x Normal' },
-  { value: 1.25, label: '1.25x Rápido' },
+  { value: 1.25, label: '1.25x Fast' },
 ];
 
 const SURVIVAL_OPTIONS: Array<{ value: SurvivalMode; label: string }> = [
-  { value: 'off', label: 'Sin límite' },
-  { value: 'life', label: 'Barra de vida' },
-  { value: 'sudden-death', label: 'Muerte súbita' },
+  { value: 'off', label: 'No Limit' },
+  { value: 'life', label: 'Life Gauge' },
+  { value: 'sudden-death', label: 'Sudden Death' },
 ];
 
 export function LibraryView({
@@ -105,7 +105,7 @@ export function LibraryView({
   const [notice, setNotice] = useState<{ text: string; isError?: boolean } | null>(null);
 
   const activePresetName =
-    PEN_PRESETS.find((p) => p.id === modifiers.penConfig.presetId)?.name ?? 'Personalizado';
+    PEN_PRESETS.find((p) => p.id === modifiers.penConfig.presetId)?.name ?? 'Custom';
 
   const filteredLevels =
     filterMode === 'all' ? levels : levels.filter((lvl) => lvl.mode === filterMode);
@@ -121,12 +121,12 @@ export function LibraryView({
       const count = await onImportFile(file);
       showNotice(
         count === 1
-          ? 'Se importó 1 nivel correctamente.'
-          : `Se importaron ${count} niveles correctamente.`
+          ? 'Successfully imported 1 level.'
+          : `Successfully imported ${count} levels.`
       );
     } catch (err) {
       showNotice(
-        err instanceof Error ? err.message : 'No se pudo importar el archivo seleccionado.',
+        err instanceof Error ? err.message : 'Could not import the selected file.',
         true
       );
     } finally {
@@ -139,7 +139,7 @@ export function LibraryView({
   const handleExportAllClick = async () => {
     const count = await onExportAllLevels();
     if (count > 0) {
-      showNotice(`Exportados ${count} ${count === 1 ? 'nivel' : 'niveles'} en .sumibeat.json.`);
+      showNotice(`Exported ${count} ${count === 1 ? 'level' : 'levels'} to .sumibeat.json.`);
     }
   };
 
@@ -147,7 +147,7 @@ export function LibraryView({
     return (
       <main className="w-full px-3.5 py-8 sm:px-5">
         <div className="sumi-sheet border border-[#E5E5E5] bg-[#FFFFFF] p-8 text-center">
-          <p className="text-sm text-[#525252]">Cargando biblioteca local...</p>
+          <p className="text-sm text-[#525252]">Loading local library...</p>
         </div>
       </main>
     );
@@ -173,16 +173,16 @@ export function LibraryView({
           >
             <div className="min-w-0">
               <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                Ajustes de tinta y partida
+                Ink & gameplay settings
               </h2>
               <p className="mt-0.5 truncate text-[11px] text-[#525252]">
                 {activePresetName} · {modifiers.playbackRate}x ·{' '}
-                {modifiers.assistsEnabled ? 'Ayudas sí' : 'Sin ayudas'}
-                {modifiers.autoPlay ? ' · Modo Auto' : ''}
+                {modifiers.assistsEnabled ? 'Assists on' : 'No assists'}
+                {modifiers.autoPlay ? ' · Auto Mode' : ''}
               </p>
             </div>
             <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FAFAFA] px-2.5 text-xs font-medium text-[#0A0A0A]">
-              <span>{showModifiers ? 'Ocultar' : 'Ajustar'}</span>
+              <span>{showModifiers ? 'Hide' : 'Adjust'}</span>
               {showModifiers ? (
                 <ChevronUp className="h-3.5 w-3.5" />
               ) : (
@@ -211,7 +211,7 @@ export function LibraryView({
                 ) : (
                   <EyeOff className="h-3.5 w-3.5 shrink-0" />
                 )}
-                <span>{modifiers.assistsEnabled ? 'Ayudas: Sí' : 'Ayudas: No'}</span>
+                <span>{modifiers.assistsEnabled ? 'Assists: On' : 'Assists: Off'}</span>
               </button>
 
               <button
@@ -226,7 +226,7 @@ export function LibraryView({
                 }`}
               >
                 <Bot className="h-3.5 w-3.5 shrink-0" />
-                <span>{modifiers.autoPlay ? 'Auto: Activo' : 'Modo Auto: No'}</span>
+                <span>{modifiers.autoPlay ? 'Auto: Active' : 'Auto Mode: Off'}</span>
               </button>
 
               <button
@@ -239,12 +239,12 @@ export function LibraryView({
                 {modifiers.sfxEnabled ? (
                   <>
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
-                    <span>Sonido: Sí</span>
+                    <span>Sound: On</span>
                   </>
                 ) : (
                   <>
                     <VolumeX className="h-3.5 w-3.5 shrink-0 text-[#525252]" />
-                    <span className="text-[#525252]">Sonido: No</span>
+                    <span className="text-[#525252]">Sound: Off</span>
                   </>
                 )}
               </button>
@@ -262,7 +262,7 @@ export function LibraryView({
                   }`}
                 />
                 <span className={modifiers.hapticsEnabled ? 'text-[#0A0A0A]' : 'text-[#525252]'}>
-                  {modifiers.hapticsEnabled ? 'Vibración: Sí' : 'Vibración: No'}
+                  {modifiers.hapticsEnabled ? 'Haptics: On' : 'Haptics: Off'}
                 </span>
               </button>
 
@@ -272,13 +272,13 @@ export function LibraryView({
                 className="col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border border-[#0A0A0A] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] cursor-pointer transition-colors hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
               >
                 <PenTool className="h-3.5 w-3.5 shrink-0" />
-                <span>Estudio de pincel ({activePresetName})</span>
+                <span>Pen studio ({activePresetName})</span>
               </button>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-[#525252]">Rastro de tinta</span>
+                <span className="text-xs font-medium text-[#525252]">Ink trail</span>
                 <div className="grid grid-cols-3 border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {INK_OPTIONS.map((opt) => (
                     <button
@@ -300,7 +300,7 @@ export function LibraryView({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-[#525252]">Velocidad de juego</span>
+                <span className="text-xs font-medium text-[#525252]">Game speed</span>
                 <div className="grid grid-cols-3 border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {SPEED_OPTIONS.map((opt) => (
                     <button
@@ -323,7 +323,7 @@ export function LibraryView({
 
               <div className="flex flex-col gap-1 sm:col-span-2">
                 <span className="text-xs font-medium text-[#525252]">
-                  Ancho corredor (Dibujar)
+                  Corridor width (Draw)
                 </span>
                 <div className="grid grid-cols-5 border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {WIDTH_OPTIONS.map((opt) => (
@@ -346,7 +346,7 @@ export function LibraryView({
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-[#525252]">Desafío (opcional)</span>
+                <span className="text-xs font-medium text-[#525252]">Challenge (optional)</span>
                 <div className="grid grid-cols-3 border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {SURVIVAL_OPTIONS.map((opt) => (
                     <button
@@ -369,7 +369,7 @@ export function LibraryView({
 
               <div className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-[#525252]">
-                  Offset audio (Bluetooth / táctil)
+                  Audio offset (Bluetooth / Touch)
                 </span>
                 <div className="flex min-h-[40px] items-center justify-between border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   <button
@@ -433,28 +433,28 @@ export function LibraryView({
         <section className="sumi-sheet border border-[#E5E5E5] bg-[#FFFFFF] px-4 py-8 sm:px-8 sm:py-10">
           <div className="text-center">
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A0A0A] [text-wrap:balance]">
-              Compón tu primer nivel desde cero
+              Compose your first level from scratch
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-[#525252]">
-              No hay canciones prehechas. Sube tu propio archivo MP3, WAV u OGG desde tu teléfono o tablet, elige el modo y diseña tu nivel al tacto o con lápiz óptico.
+              No pre-made tracks. Upload your own MP3, WAV, or OGG file from your phone or tablet, pick a mode, and design your level by touch or stylus.
             </p>
 
             <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
               <div className="border border-[#E5E5E5] bg-[#FAFAFA] p-4">
                 <div className="font-display text-sm font-semibold text-[#0A0A0A]">
-                  8 Direcciones
+                  8 Directions
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#525252]">
-                  Desliza el dedo en cualquiera de las 8 direcciones al compás sobre la brújula central.
+                  Swipe your finger in any of the 8 directions in rhythm over the central compass.
                 </p>
               </div>
 
               <div className="border border-[#E5E5E5] bg-[#FAFAFA] p-4">
                 <div className="font-display text-sm font-semibold text-[#0A0A0A]">
-                  Dibujar en Tiempo Real
+                  Real-Time Drawing
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[#525252]">
-                  Trazos continuos con corredor adaptable, pausas y velocidad real grabada al ritmo.
+                  Continuous strokes with an adaptive corridor, pauses, and live tempo recording.
                 </p>
               </div>
             </div>
@@ -466,7 +466,7 @@ export function LibraryView({
                 className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-md bg-[#0A0A0A] px-4 py-2.5 text-sm font-medium text-[#FFFFFF] cursor-pointer transition-colors hover:bg-[#262626] sm:col-span-2"
               >
                 <Plus className="h-4 w-4" />
-                <span>Subir audio y crear nivel</span>
+                <span>Upload audio and create level</span>
               </button>
               <button
                 type="button"
@@ -474,14 +474,14 @@ export function LibraryView({
                 className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2.5 text-xs font-medium text-[#0A0A0A] cursor-pointer transition-colors hover:bg-[#F5F5F5]"
               >
                 <Upload className="h-4 w-4" />
-                <span>Importar .sumibeat.json</span>
+                <span>Import .sumibeat.json</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenGuide}
                 className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2.5 text-xs font-medium text-[#0A0A0A] cursor-pointer transition-colors hover:bg-[#F5F5F5]"
               >
-                Ver tutorial táctil
+                View touch tutorial
               </button>
               <div className="sm:col-span-2">
                 <PWAInstallButton fullWidth />
@@ -495,10 +495,10 @@ export function LibraryView({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-baseline gap-2.5">
                 <h1 className="font-display text-xl font-bold tracking-tight text-[#0A0A0A]">
-                  Niveles locales
+                  Local levels
                 </h1>
                 <span className="font-mono text-xs tabular-nums text-[#525252]">
-                  {filteredLevels.length} de {levels.length}
+                  {filteredLevels.length} of {levels.length}
                 </span>
               </div>
 
@@ -509,7 +509,7 @@ export function LibraryView({
                   className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                 >
                   <Upload className="h-3.5 w-3.5" />
-                  <span>Importar</span>
+                  <span>Import</span>
                 </button>
 
                 <button
@@ -518,7 +518,7 @@ export function LibraryView({
                   className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Todo</span>
+                  <span>Export All</span>
                 </button>
               </div>
             </div>
@@ -527,9 +527,9 @@ export function LibraryView({
               <div className="grid flex-1 grid-cols-3 border border-[#D4D4D4] bg-[#FFFFFF] p-0.5">
                 {(
                   [
-                    { id: 'all', label: 'Todos' },
+                    { id: 'all', label: 'All' },
                     { id: 'directions', label: '8 Dir.' },
-                    { id: 'draw', label: 'Dibujar' },
+                    { id: 'draw', label: 'Draw' },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -549,7 +549,7 @@ export function LibraryView({
 
               {confirmClearAllLevels ? (
                 <div className="inline-flex items-center gap-1.5 border border-[#0A0A0A] bg-[#FFFFFF] px-2.5 py-1">
-                  <span className="text-xs font-semibold text-[#0A0A0A]">¿Borrar todo?</span>
+                  <span className="text-xs font-semibold text-[#0A0A0A]">Delete all?</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -558,7 +558,7 @@ export function LibraryView({
                     }}
                     className="rounded bg-[#0A0A0A] px-2.5 py-1.5 text-xs font-medium text-[#FFFFFF] cursor-pointer"
                   >
-                    Sí
+                    Yes
                   </button>
                   <button
                     type="button"
@@ -575,7 +575,7 @@ export function LibraryView({
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#E5E5E5] bg-[#FFFFFF] px-3 text-xs font-medium text-[#525252] whitespace-nowrap cursor-pointer hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Limpiar</span>
+                  <span>Clear</span>
                 </button>
               )}
             </div>
@@ -584,7 +584,7 @@ export function LibraryView({
           {filteredLevels.length === 0 ? (
             <div className="sumi-sheet border border-[#E5E5E5] bg-[#FFFFFF] px-5 py-10 text-center">
               <p className="text-sm text-[#525252]">
-                No tienes niveles guardados en esta categoría todavía.
+                No levels saved in this category yet.
               </p>
             </div>
           ) : (
@@ -596,10 +596,10 @@ export function LibraryView({
                     : level.drawStrokes.length;
                 const itemLabel =
                   level.mode === 'directions'
-                    ? `${itemCount} ${itemCount === 1 ? 'gesto' : 'gestos'}`
-                    : `${itemCount} ${itemCount === 1 ? 'trazo' : 'trazos'}`;
+                    ? `${itemCount} ${itemCount === 1 ? 'gesture' : 'gestures'}`
+                    : `${itemCount} ${itemCount === 1 ? 'stroke' : 'strokes'}`;
                 const modeLabel =
-                  level.mode === 'directions' ? '8 Direcciones' : 'Dibujar en tiempo real';
+                  level.mode === 'directions' ? '8 Directions' : 'Real-time drawing';
                 const canPlay = itemCount > 0;
 
                 return (
@@ -633,7 +633,7 @@ export function LibraryView({
                           {level.author && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="truncate max-w-[140px]">por {level.author}</span>
+                              <span className="truncate max-w-[140px]">by {level.author}</span>
                             </>
                           )}
                           <span aria-hidden="true">·</span>
@@ -675,9 +675,9 @@ export function LibraryView({
                         <span>
                           {canPlay
                             ? modifiers.autoPlay
-                              ? 'Ver en Modo Auto'
-                              : 'Jugar nivel'
-                            : 'Añade gestos o trazos en Editar para jugar'}
+                              ? 'Watch in Auto Mode'
+                              : 'Play level'
+                            : 'Add gestures or strokes in Edit to play'}
                         </span>
                       </button>
 
@@ -688,7 +688,7 @@ export function LibraryView({
                           className="inline-flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-1 py-1 text-[10px] font-medium text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
-                          <span>Editar</span>
+                          <span>Edit</span>
                         </button>
 
                         <button
@@ -697,7 +697,7 @@ export function LibraryView({
                           className="inline-flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-1 py-1 text-[10px] font-medium text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
                         >
                           <SlidersHorizontal className="h-3.5 w-3.5" />
-                          <span>Portada</span>
+                          <span>Cover</span>
                         </button>
 
                         <button
@@ -706,7 +706,7 @@ export function LibraryView({
                           className="inline-flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-1 py-1 text-[10px] font-medium text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
                         >
                           <Download className="h-3.5 w-3.5" />
-                          <span>Exportar</span>
+                          <span>Export</span>
                         </button>
 
                         <button
@@ -715,7 +715,7 @@ export function LibraryView({
                           className="inline-flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-1 py-1 text-[10px] font-medium text-[#525252] cursor-pointer hover:bg-[#F5F5F5] hover:text-[#0A0A0A]"
                         >
                           <Copy className="h-3.5 w-3.5" />
-                          <span>Copiar</span>
+                          <span>Copy</span>
                         </button>
 
                         {confirmDeleteId === level.id ? (
@@ -728,7 +728,7 @@ export function LibraryView({
                             className="inline-flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-md bg-[#0A0A0A] px-1 py-1 text-[10px] font-semibold text-[#FFFFFF] cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            <span>Confirmar</span>
+                            <span>Confirm</span>
                           </button>
                         ) : (
                           <button
@@ -737,7 +737,7 @@ export function LibraryView({
                             className="inline-flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-md border border-[#E5E5E5] bg-[#FFFFFF] px-1 py-1 text-[10px] font-medium text-[#525252] cursor-pointer hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            <span>Borrar</span>
+                            <span>Delete</span>
                           </button>
                         )}
                       </div>
@@ -748,7 +748,7 @@ export function LibraryView({
                           onClick={() => setConfirmDeleteId(null)}
                           className="min-h-[36px] w-full rounded border border-[#D4D4D4] bg-[#FAFAFA] text-xs font-medium text-[#525252] cursor-pointer"
                         >
-                          Cancelar borrado
+                          Cancel delete
                         </button>
                       )}
                     </div>
@@ -784,7 +784,7 @@ export function LibraryView({
               videoMuted: patch.videoMuted,
               updatedAt: Date.now(),
             });
-            showNotice('Personalización del nivel actualizada.');
+            showNotice('Level customization updated.');
           }}
           onClose={() => setCustomizingLevel(null)}
         />

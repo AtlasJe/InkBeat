@@ -1188,6 +1188,46 @@ export function DrawPlayer({
     setIsPaused(false);
   };
 
+  const seekPlayerTo = (targetT: number) => {
+    const engine = audioRef.current;
+    if (!engine) return;
+    const dur = engine.getDuration() || level.duration;
+    const clamped = Math.max(0, Math.min(dur, targetT));
+
+    engine.seek(clamped);
+    const vid = videoRef.current;
+    if (vid) {
+      vid.currentTime = clamped % (vid.duration || dur);
+    }
+
+    const st = gameStateRef.current;
+    const resolved = new Set<string>();
+    for (const item of strokesWithMetrics) {
+      if (item.stroke.endTime < clamped) {
+        resolved.add(item.stroke.id);
+      }
+    }
+    st.resolvedIds = resolved;
+    st.activeId = null;
+    st.autoStrokeId = null;
+    st.finished = false;
+
+    setHud((h) => ({
+      ...h,
+      time: clamped,
+    }));
+
+    if (isPaused) {
+      setIsPlaying(false);
+    } else {
+      setIsPlaying(true);
+      setIsPaused(false);
+      if (!engine.isPlaying()) {
+        engine.play(clamped, modifiersRef.current.playbackRate);
+      }
+    }
+  };
+
   const progressPct = hud.duration > 0 ? Math.min(100, (hud.time / hud.duration) * 100) : 0;
 
   return (
@@ -1203,23 +1243,23 @@ export function DrawPlayer({
                 audioRef.current?.stop();
                 onExit();
               }}
-              aria-label="Salir"
+              aria-label="Exit"
               className="inline-flex h-10 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 sm:px-3 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Salir</span>
+              <span className="hidden sm:inline">Exit</span>
             </button>
 
             <button
               type="button"
               onClick={togglePause}
               disabled={!isReady}
-              aria-label={isPaused ? 'Reanudar' : 'Pausa'}
+              aria-label={isPaused ? 'Resume' : 'Pause'}
               className="inline-flex h-10 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 sm:px-3 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">
-                {resumeCountdown !== null ? 'Pausa' : isPaused ? 'Reanudar' : 'Pausa'}
+                {resumeCountdown !== null ? 'Pause' : isPaused ? 'Resume' : 'Pause'}
               </span>
             </button>
 
@@ -1228,7 +1268,7 @@ export function DrawPlayer({
               onClick={() =>
                 onChangeModifiers({ ...modifiers, assistsEnabled: !modifiers.assistsEnabled })
               }
-              aria-label={modifiers.assistsEnabled ? 'Desactivar ayudas visuales' : 'Activar ayudas visuales'}
+              aria-label={modifiers.assistsEnabled ? 'Disable visual assists' : 'Enable visual assists'}
               className={`inline-flex h-10 items-center gap-1 rounded-md border px-2.5 text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 modifiers.assistsEnabled
                   ? 'border-[#0A0A0A] bg-[#FFFFFF] text-[#0A0A0A]'
@@ -1236,7 +1276,7 @@ export function DrawPlayer({
               }`}
             >
               {modifiers.assistsEnabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{modifiers.assistsEnabled ? 'Ayudas' : 'Sin ayudas'}</span>
+              <span className="hidden sm:inline">{modifiers.assistsEnabled ? 'Assists' : 'No assists'}</span>
             </button>
 
             <button
@@ -1257,7 +1297,7 @@ export function DrawPlayer({
 
           <div className="flex items-center gap-3 sm:gap-5 font-mono text-xs sm:text-sm tabular-nums">
             <div>
-              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Puntos</span>
+              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Score</span>
               <strong className="text-[#0A0A0A]">{hud.score}</strong>
             </div>
             <div>
@@ -1265,14 +1305,24 @@ export function DrawPlayer({
               <strong className="text-[#0A0A0A]">{hud.combo}x</strong>
             </div>
             <div>
-              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Precisión</span>
+              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Accuracy</span>
               <strong className="text-[#0A0A0A]">{hud.accuracy}%</strong>
             </div>
           </div>
         </div>
 
-        <div className="mt-2 flex items-center gap-2.5">
-          <div className="h-1 flex-1 bg-[#E5E5E5]">
+        <div
+          className="mt-2 flex items-center gap-2.5 cursor-pointer select-none group py-0.5"
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const pct = x / rect.width;
+            const targetT = pct * (hud.duration || level.duration);
+            seekPlayerTo(targetT);
+          }}
+          title="Click or drag to seek timeline"
+        >
+          <div className="h-2 flex-1 bg-[#E5E5E5] relative group-hover:bg-[#D4D4D4] transition-colors rounded-sm overflow-hidden">
             <div className="h-full bg-[#0A0A0A]" style={{ width: `${progressPct}%` }} />
           </div>
           {modifiers.survivalMode === 'life' && !modifiers.autoPlay && (
@@ -1290,7 +1340,7 @@ export function DrawPlayer({
           )}
           {modifiers.survivalMode === 'sudden-death' && !modifiers.autoPlay && (
             <span className="border border-[#0A0A0A] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0A0A0A]">
-              Muerte súbita
+              Sudden Death
             </span>
           )}
           <span className="font-mono text-[11px] tabular-nums text-[#525252]">
@@ -1332,7 +1382,7 @@ export function DrawPlayer({
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#F7F7F7]/85 p-4">
             <div className="sumi-sheet border border-[#0A0A0A] bg-[#FFFFFF] px-10 py-8 text-center">
               <div className="text-xs font-medium uppercase tracking-wider text-[#525252]">
-                Reanudando
+                Resuming
               </div>
               <div className="mt-2 font-mono text-6xl font-bold tabular-nums text-[#0A0A0A]">
                 {resumeCountdown}
@@ -1342,7 +1392,7 @@ export function DrawPlayer({
                 onClick={finishResumeCountdown}
                 className="mt-5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#525252] cursor-pointer hover:text-[#0A0A0A]"
               >
-                Saltar
+                Skip
               </button>
             </div>
           </div>
@@ -1361,19 +1411,19 @@ export function DrawPlayer({
                 </div>
               )}
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0A0A0A]">
-                {isPaused ? 'Pausa' : level.title}
+                {isPaused ? 'Pause' : level.title}
               </h2>
               {!isPaused && (
                 <p className="mt-1 text-xs font-medium text-[#525252]">
                   {getDifficultyLabel(level.difficulty)}
-                  {level.author ? ` · por ${level.author}` : ''}
-                  {videoUrl ? ' · Con video de fondo' : ''}
+                  {level.author ? ` · by ${level.author}` : ''}
+                  {videoUrl ? ' · With background video' : ''}
                 </p>
               )}
               <p className="mt-2 text-xs sm:text-sm text-[#525252]">
                 {isPaused
-                  ? 'Ajusta los modificadores, velocidad, offset o ayudas antes de continuar.'
-                  : 'Sigue el trazo y su ritmo real dentro del corredor. Respeta las pausas y acelera si te atrasas.'}
+                  ? 'Adjust modifiers, speed, offset, or assists before continuing.'
+                  : 'Follow the stroke and real rhythm inside the corridor. Respect pauses and accelerate if behind.'}
               </p>
 
               {/* Assists, Auto & Haptics Controls */}
@@ -1394,7 +1444,7 @@ export function DrawPlayer({
                   ) : (
                     <EyeOff className="h-3.5 w-3.5" />
                   )}
-                  <span>{modifiers.assistsEnabled ? 'Ayudas: Sí' : 'Ayudas: No'}</span>
+                  <span>{modifiers.assistsEnabled ? 'Assists: Yes' : 'Assists: No'}</span>
                 </button>
 
                 <button
@@ -1409,7 +1459,7 @@ export function DrawPlayer({
                   }`}
                 >
                   <Bot className="h-3.5 w-3.5" />
-                  <span>{modifiers.autoPlay ? 'Modo Auto: Sí' : 'Modo Auto: No'}</span>
+                  <span>{modifiers.autoPlay ? 'Auto Mode: Yes' : 'Auto Mode: No'}</span>
                 </button>
 
                 <button
@@ -1420,14 +1470,14 @@ export function DrawPlayer({
                   className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                 >
                   <Smartphone className="h-3.5 w-3.5" />
-                  <span>{modifiers.hapticsEnabled ? 'Vibración móvil: Sí' : 'Vibración móvil: No'}</span>
+                  <span>{modifiers.hapticsEnabled ? 'Haptics: Yes' : 'Haptics: No'}</span>
                 </button>
               </div>
 
               {/* Speed & Offset Controls */}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <span className="block text-xs font-semibold text-[#0A0A0A]">Velocidad</span>
+                  <span className="block text-xs font-semibold text-[#0A0A0A]">Speed</span>
                   <div className="mt-1.5 inline-flex border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                     {SPEED_MODS.map((r) => (
                       <button
@@ -1447,7 +1497,7 @@ export function DrawPlayer({
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold text-[#0A0A0A]">Offset audio</span>
+                  <span className="block text-xs font-semibold text-[#0A0A0A]">Audio Offset</span>
                   <div className="mt-1.5 inline-flex items-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                     <button
                       type="button"
@@ -1485,7 +1535,7 @@ export function DrawPlayer({
               {/* Corridor Width Modifier Selector */}
               <div className="mt-4">
                 <span className="block text-xs font-semibold text-[#0A0A0A]">
-                  Ancho del corredor
+                  Corridor Width
                 </span>
                 <div className="mt-2 inline-flex flex-wrap justify-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {WIDTH_MODS.map((m) => (
@@ -1511,7 +1561,7 @@ export function DrawPlayer({
               <div className="mt-4 space-y-3 border-t border-[#F0F0F0] pt-4">
                 <div>
                   <span className="block text-xs font-semibold text-[#0A0A0A]">
-                    Desafío (opcional)
+                    Challenge (optional)
                   </span>
                   <div className="mt-1.5 inline-flex flex-wrap justify-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                     {SURVIVAL_OPTS.map((opt) => (
@@ -1533,14 +1583,14 @@ export function DrawPlayer({
 
                 <div>
                   <div className="flex items-center justify-center gap-2">
-                    <span className="text-xs font-semibold text-[#0A0A0A]">Lápiz</span>
+                    <span className="text-xs font-semibold text-[#0A0A0A]">Pen</span>
                     <button
                       type="button"
                       onClick={() => setShowPenModal(true)}
                       className="inline-flex items-center gap-1 rounded border border-[#0A0A0A] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
                     >
                       <PenTool className="h-3 w-3" />
-                      <span>Estudio avanzado</span>
+                      <span>Advanced Studio</span>
                     </button>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
@@ -1639,7 +1689,7 @@ export function DrawPlayer({
                       );
                     })}
                     <label
-                      title="Color personalizado"
+                      title="Custom color"
                       className="inline-flex h-5 cursor-pointer items-center gap-1 rounded-full border border-[#D4D4D4] bg-[#FFFFFF] px-1.5 text-[10px] font-medium text-[#0A0A0A]"
                     >
                       <input
@@ -1657,8 +1707,31 @@ export function DrawPlayer({
                         }
                         className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                       />
-                      <span>Otro</span>
+                      <span>Other</span>
                     </label>
+                  </div>
+                  <div className="mt-3 border-t border-[#F0F0F0] pt-3">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-medium text-[#0A0A0A]">Stroke Stabilizer</span>
+                      <span className="font-mono text-[11px] text-[#525252]">{modifiers.penConfig.stabilizer} / 10</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={10}
+                      step={1}
+                      value={modifiers.penConfig.stabilizer}
+                      onChange={(e) =>
+                        onChangeModifiers({
+                          ...modifiers,
+                          penConfig: {
+                            ...modifiers.penConfig,
+                            stabilizer: Number(e.target.value),
+                          },
+                        })
+                      }
+                      className="w-full accent-[#0A0A0A] cursor-pointer"
+                    />
                   </div>
                 </div>
               </div>
@@ -1666,14 +1739,14 @@ export function DrawPlayer({
               {/* Ink Trail Selector */}
               <div className="mt-4">
                 <span className="block text-xs font-semibold text-[#0A0A0A]">
-                  Rastro de tinta
+                  Ink Trail
                 </span>
                 <div className="mt-2 inline-flex flex-wrap justify-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {(
                     [
-                      { id: 'fast-fade', label: 'Tinta rápida' },
-                      { id: 'persistent', label: 'Tinta fija' },
-                      { id: 'off', label: 'Sin tinta' },
+                      { id: 'fast-fade', label: 'Fast Ink' },
+                      { id: 'persistent', label: 'Persistent Ink' },
+                      { id: 'off', label: 'No Ink' },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -1702,7 +1775,7 @@ export function DrawPlayer({
                   className="inline-flex items-center gap-2 rounded-md bg-[#0A0A0A] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#262626]"
                 >
                   <Play className="h-4 w-4" />
-                  <span>{!isReady ? 'Cargando audio...' : isPaused ? 'Continuar' : 'Comenzar'}</span>
+                  <span>{!isReady ? 'Loading audio...' : isPaused ? 'Continue' : 'Start'}</span>
                 </button>
                 {isPaused && (
                   <button
@@ -1711,7 +1784,7 @@ export function DrawPlayer({
                     className="inline-flex items-center gap-2 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    <span>Reiniciar</span>
+                    <span>Restart</span>
                   </button>
                 )}
               </div>

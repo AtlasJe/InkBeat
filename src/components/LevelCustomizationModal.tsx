@@ -120,7 +120,7 @@ export function LevelCustomizationModal({
       const dataUrl = await resizeCoverImageToDataUrl(file);
       setCoverImage(dataUrl);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'No se pudo cargar la portada.');
+      setErrorMsg(err instanceof Error ? err.message : 'Could not load cover.');
     } finally {
       if (coverInputRef.current) coverInputRef.current.value = '';
     }
@@ -130,7 +130,7 @@ export function LevelCustomizationModal({
     if (!file) return;
     setErrorMsg(null);
     if (!isSupportedVideoFile(file)) {
-      setErrorMsg('Selecciona un archivo de video válido (MP4, WebM, MOV o M4V).');
+      setErrorMsg('Please select a valid video file (MP4, WebM, MOV, or M4V).');
       return;
     }
 
@@ -146,7 +146,7 @@ export function LevelCustomizationModal({
       setHasVideo(true);
       setVideoFileName(file.name);
     } catch {
-      setErrorMsg('No se pudo leer el archivo de video seleccionado.');
+      setErrorMsg('Could not read the selected video file.');
     } finally {
       if (videoInputRef.current) videoInputRef.current.value = '';
     }
@@ -162,7 +162,7 @@ export function LevelCustomizationModal({
     e.preventDefault();
     const cleanTitle = title.trim();
     if (!cleanTitle) {
-      setErrorMsg('El título del nivel no puede estar vacío.');
+      setErrorMsg('Level title cannot be empty.');
       return;
     }
 
@@ -193,7 +193,7 @@ export function LevelCustomizationModal({
       );
       onClose();
     } catch {
-      setErrorMsg('No se pudieron guardar los cambios de personalización.');
+      setErrorMsg('Could not save customization changes.');
     } finally {
       setIsSaving(false);
     }
@@ -204,23 +204,23 @@ export function LevelCustomizationModal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0A0A]/50 p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Personalizar nivel"
+      aria-label="Customize level"
     >
       <div className="sumi-sheet max-h-[90vh] w-full max-w-xl overflow-y-auto border border-[#0A0A0A] bg-[#FFFFFF]">
         <div className="flex items-center justify-between border-b border-[#E5E5E5] px-5 py-4">
           <div>
             <h2 className="font-display text-lg font-bold text-[#0A0A0A]">
-              Personalizar nivel
+              Customize level
             </h2>
             <p className="text-xs text-[#525252]">
-              Portada, autor, dificultad y video de fondo durante la partida.
+              Cover, author, difficulty, and background video during gameplay.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#E5E5E5] text-[#525252] cursor-pointer hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
-            aria-label="Cerrar"
+            aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
@@ -249,7 +249,7 @@ export function LevelCustomizationModal({
                 {coverImage ? (
                   <img
                     src={coverImage}
-                    alt="Portada del nivel"
+                    alt="Level cover"
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -262,14 +262,14 @@ export function LevelCustomizationModal({
                   onClick={() => coverInputRef.current?.click()}
                   className="rounded border border-[#D4D4D4] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
                 >
-                  {coverImage ? 'Cambiar' : 'Portada'}
+                  {coverImage ? 'Change' : 'Cover'}
                 </button>
                 {coverImage && (
                   <button
                     type="button"
                     onClick={() => setCoverImage(undefined)}
                     className="rounded border border-[#E5E5E5] bg-[#FFFFFF] p-1 text-[#525252] cursor-pointer hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
-                    title="Quitar portada"
+                    title="Remove cover"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -283,7 +283,7 @@ export function LevelCustomizationModal({
                   htmlFor="custom-level-title"
                   className="block text-xs font-semibold text-[#0A0A0A]"
                 >
-                  Título
+                  Title
                 </label>
                 <input
                   id="custom-level-title"
@@ -300,7 +300,7 @@ export function LevelCustomizationModal({
                   htmlFor="custom-level-author"
                   className="block text-xs font-semibold text-[#0A0A0A]"
                 >
-                  Autor / Creador (opcional)
+                  Author / Creator (optional)
                 </label>
                 <input
                   id="custom-level-author"
@@ -308,7 +308,7 @@ export function LevelCustomizationModal({
                   maxLength={48}
                   value={author}
                   onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="Tu nombre o alias"
+                  placeholder="Your name or alias"
                   className="mt-1 w-full border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-sm text-[#0A0A0A] placeholder:text-[#A3A3A3] focus:border-[#0A0A0A] focus:outline-none"
                 />
               </div>
@@ -317,7 +317,7 @@ export function LevelCustomizationModal({
 
           {/* Difficulty */}
           <div>
-            <span className="block text-xs font-semibold text-[#0A0A0A]">Dificultad</span>
+            <span className="block text-xs font-semibold text-[#0A0A0A]">Difficulty</span>
             <div className="mt-1.5 grid grid-cols-4 border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
               {LEVEL_DIFFICULTY_OPTIONS.map((opt) => (
                 <button
@@ -341,10 +341,10 @@ export function LevelCustomizationModal({
             <div className="flex items-center justify-between gap-2">
               <div>
                 <span className="block text-xs font-semibold text-[#0A0A0A]">
-                  Video de fondo (opcional)
+                  Background video (optional)
                 </span>
                 <span className="block text-[11px] text-[#525252]">
-                  Se reproduce detrás del lienzo sincronizado con la música (MP4, WebM, MOV).
+                  Plays behind the canvas synced with the music (MP4, WebM, MOV).
                 </span>
               </div>
               {hasVideo && (
@@ -354,7 +354,7 @@ export function LevelCustomizationModal({
                   className="inline-flex items-center gap-1 rounded border border-[#E5E5E5] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#525252] shrink-0 cursor-pointer hover:border-[#0A0A0A] hover:text-[#0A0A0A]"
                 >
                   <Trash2 className="h-3 w-3" />
-                  <span>Quitar video</span>
+                  <span>Remove video</span>
                 </button>
               )}
             </div>
@@ -365,7 +365,7 @@ export function LevelCustomizationModal({
                   <div className="flex items-center gap-2 min-w-0">
                     <Film className="h-4 w-4 shrink-0 text-[#0A0A0A]" />
                     <span className="truncate text-xs font-medium text-[#0A0A0A]">
-                      {videoFileName || 'video-fondo.mp4'}
+                      {videoFileName || 'background-video.mp4'}
                     </span>
                   </div>
                   <button
@@ -373,13 +373,13 @@ export function LevelCustomizationModal({
                     onClick={() => videoInputRef.current?.click()}
                     className="rounded border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A] shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
                   >
-                    Cambiar video
+                    Change video
                   </button>
                 </div>
 
                 {isLoadingVideo ? (
                   <div className="flex h-28 items-center justify-center border border-[#E5E5E5] bg-[#FFFFFF] text-xs text-[#525252]">
-                    Cargando vista previa...
+                    Loading preview...
                   </div>
                 ) : previewVideoUrl ? (
                   <div className="relative h-32 w-full overflow-hidden border border-[#E5E5E5] bg-[#FFFFFF]">
@@ -402,7 +402,7 @@ export function LevelCustomizationModal({
                     />
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="border border-[#0A0A0A]/30 bg-[#FFFFFF]/80 px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A]">
-                        Vista previa con contraste del lienzo
+                        Canvas contrast preview
                       </span>
                     </div>
                   </div>
@@ -411,7 +411,7 @@ export function LevelCustomizationModal({
                 <div className="grid gap-3 sm:grid-cols-2 sm:items-center">
                   <div>
                     <div className="flex items-center justify-between text-[11px] text-[#525252]">
-                      <span className="font-medium text-[#0A0A0A]">Visibilidad del video</span>
+                      <span className="font-medium text-[#0A0A0A]">Video visibility</span>
                       <span className="font-mono tabular-nums">{videoOpacity}%</span>
                     </div>
                     <input
@@ -433,12 +433,12 @@ export function LevelCustomizationModal({
                     {videoMuted ? (
                       <>
                         <VolumeX className="h-3.5 w-3.5" />
-                        <span>Audio del video: Silenciado</span>
+                        <span>Video audio: Muted</span>
                       </>
                     ) : (
                       <>
                         <Volume2 className="h-3.5 w-3.5" />
-                        <span>Audio del video: Activo</span>
+                        <span>Video audio: Active</span>
                       </>
                     )}
                   </button>
@@ -451,7 +451,7 @@ export function LevelCustomizationModal({
                 className="mt-2.5 flex w-full items-center justify-center gap-2 border border-dashed border-[#A3A3A3] bg-[#FAFAFA] px-4 py-4 text-xs font-medium text-[#0A0A0A] cursor-pointer transition-colors hover:border-[#0A0A0A] hover:bg-[#F3F3F3]"
               >
                 <Upload className="h-4 w-4" />
-                <span>Subir video de fondo (MP4, WebM, MOV)</span>
+                <span>Upload background video (MP4, WebM, MOV)</span>
               </button>
             )}
           </div>
@@ -468,14 +468,14 @@ export function LevelCustomizationModal({
               onClick={onClose}
               className="rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
             >
-              Cancelar
+              Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="rounded-md bg-[#0A0A0A] px-5 py-2 text-xs font-medium text-[#FFFFFF] cursor-pointer hover:bg-[#262626] disabled:bg-[#A3A3A3]"
             >
-              {isSaving ? 'Guardando...' : 'Aplicar cambios'}
+              {isSaving ? 'Saving...' : 'Apply changes'}
             </button>
           </div>
         </form>

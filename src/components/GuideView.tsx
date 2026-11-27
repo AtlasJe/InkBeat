@@ -35,19 +35,19 @@ export function GuideView({ onCreateNew, onBack }: GuideViewProps) {
     <main className="w-full px-3.5 py-4 sm:px-5 sm:py-6">
       <div className="mb-6 border-b border-[#E5E5E5] pb-5">
         <h1 className="font-display text-xl font-bold tracking-tight text-[#0A0A0A] [text-wrap:balance] sm:text-2xl">
-          Tutorial interactivo de InkBeat
+          InkBeat Interactive Tutorial
         </h1>
         <p className="mt-2 text-xs leading-relaxed text-[#525252] sm:text-sm">
-          No hay canciones prehechas: siempre subes tu propio archivo MP3, WAV u OGG y compones desde cero. Practica aquí cada mecánica con tu dedo o lápiz óptico antes de crear tu primer nivel.
+          There are no pre-made songs: upload your own MP3, WAV, or OGG audio file and compose from scratch. Practice each mechanic here with touch or stylus before creating your first beatmap.
         </p>
 
         {/* 4-step studio workflow */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {[
-            { n: '01', title: 'Sube audio', desc: 'Archivo MP3, WAV u OGG guardado solo en tu dispositivo.' },
-            { n: '02', title: 'Elige modo', desc: '8 Direcciones (deslizar) o Dibujar en Tiempo Real.' },
-            { n: '03', title: 'Compón', desc: 'Usa la línea de tiempo o graba en vivo con estabilizador.' },
-            { n: '04', title: 'Juega o exporta', desc: 'Activa ayudas, Modo Auto o exporta en .sumibeat.json.' },
+            { n: '01', title: 'Upload audio', desc: 'MP3, WAV, or OGG file stored locally on your device.' },
+            { n: '02', title: 'Select mode', desc: '8 Directions (swipe) or Real-time Draw.' },
+            { n: '03', title: 'Compose', desc: 'Use the waveform timeline or live record with stabilizer.' },
+            { n: '04', title: 'Play or export', desc: 'Enable visual aids, Auto Mode, or export as .sumibeat.json.' },
           ].map((step) => (
             <div key={step.n} className="border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2.5">
               <div className="font-mono text-[11px] font-bold text-[#737373]">{step.n}</div>
@@ -70,40 +70,40 @@ export function GuideView({ onCreateNew, onBack }: GuideViewProps) {
       <div className="mt-8 grid gap-5 md:grid-cols-2 md:gap-8">
         <section className="sumi-sheet space-y-4 border border-[#E5E5E5] bg-[#FFFFFF] p-5 sm:p-6">
           <h2 className="font-display text-lg font-semibold text-[#0A0A0A] sm:text-xl">
-            01. Modo 8 Direcciones
+            01. 8 Directions Mode
           </h2>
           <p className="text-sm leading-relaxed text-[#525252]">
-            La brújula central señala hacia una de las ocho direcciones cardinales y diagonales al ritmo de tu música.
+            The central compass points toward one of the eight cardinal and diagonal directions in sync with your music.
           </p>
           <ul className="space-y-2.5 text-sm text-[#0A0A0A]">
             <li className="border-t border-[#F0F0F0] pt-2.5">
-              <strong className="font-semibold">Deslizar al compás:</strong> desliza rápido hacia la dirección indicada justo cuando el anillo alcance el borde de la brújula.
+              <strong className="font-semibold">Swipe to the beat:</strong> quickly swipe toward the indicated direction right as the pulse ring touches the compass edge.
             </li>
             <li className="border-t border-[#F0F0F0] pt-2.5">
-              <strong className="font-semibold">Flechas encimadas (×2, ×3):</strong> cuando vienen varias flechas seguidas en la misma dirección, se separan lateralmente con contorno blanco, número de orden y sello de cantidad.
+              <strong className="font-semibold">Stacked arrows (×2, ×3):</strong> when multiple arrows arrive in the same direction, they separate laterally with white outlines, sequence badges, and multiplier counts.
             </li>
             <li className="border-t border-[#F0F0F0] pt-2.5">
-              <strong className="font-semibold">Editor visual completo:</strong> coloca flechas sobre la forma de onda, ajusta tiempos al milisegundo, usa rejilla por BPM o graba en vivo con el pad.
+              <strong className="font-semibold">Full visual editor:</strong> place arrows on the waveform, adjust timings down to the millisecond, use BPM grid snapping, or record live using the direction pad.
             </li>
           </ul>
         </section>
 
         <section className="sumi-sheet space-y-4 border border-[#E5E5E5] bg-[#FFFFFF] p-5 sm:p-6">
           <h2 className="font-display text-lg font-semibold text-[#0A0A0A] sm:text-xl">
-            02. Modo Dibujar en Tiempo Real
+            02. Real-time Draw Mode
           </h2>
           <p className="text-sm leading-relaxed text-[#525252]">
-            Caligrafía rítmica continua con un único trazo activo a la vez y tolerancia lateral adaptable.
+            Continuous rhythmic calligraphy with a single active stroke at a time and adaptable lateral tolerance.
           </p>
           <ul className="space-y-2.5 text-sm text-[#0A0A0A]">
             <li className="border-t border-[#F0F0F0] pt-2.5">
-              <strong className="font-semibold">Corredor ensanchado:</strong> el trazo grabado se amplía hacia los lados; puedes achicarlo o agrandarlo con modificadores antes o durante la pausa.
+              <strong className="font-semibold">Expanded corridor:</strong> recorded strokes expand into a fairway corridor; adjust tolerance with modifiers before or during pauses.
             </li>
             <li className="border-t border-[#F0F0F0] pt-2.5">
-              <strong className="font-semibold">Pausas y aceleración:</strong> el nivel guarda si esperaste quieto o si aceleraste; si te atrasas al jugar, el indicador te avisa para acelerar.
+              <strong className="font-semibold">Pauses and speed curves:</strong> the chart records whether you held still or accelerated; if you lag behind, the guide prompts you to speed up.
             </li>
             <li className="border-t border-[#F0F0F0] pt-2.5">
-              <strong className="font-semibold">Estabilizador y edición en vivo:</strong> elige estabilizador (No, Suave, Alto) al grabar, borra tramos concretos o limpia todo y vuelve a dibujar encima.
+              <strong className="font-semibold">Stabilizer and live editing:</strong> select stabilizer strength (Off, Smooth, High) when recording, erase specific segments, or wipe clean and redraw.
             </li>
           </ul>
         </section>
@@ -111,7 +111,7 @@ export function GuideView({ onCreateNew, onBack }: GuideViewProps) {
 
       <div className="mt-6 flex flex-col gap-3 border-t border-[#E5E5E5] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs sm:text-sm text-[#525252]">
-          Puedes activar o desactivar ayudas visuales y rastro de tinta, probar niveles en Modo Auto y exportar en .sumibeat.json.
+          Toggle visual guides and ink trails anytime, test beatmaps in Auto Mode, and export your creations as .sumibeat.json.
         </p>
         <div className="grid grid-cols-2 gap-2.5 sm:flex sm:shrink-0">
           <button
@@ -119,14 +119,14 @@ export function GuideView({ onCreateNew, onBack }: GuideViewProps) {
             onClick={onBack}
             className="min-h-[44px] rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2 text-xs sm:text-sm font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
           >
-            Biblioteca
+            Library
           </button>
           <button
             type="button"
             onClick={onCreateNew}
             className="min-h-[44px] rounded-md bg-[#0A0A0A] px-4 py-2 text-xs sm:text-sm font-medium text-[#FFFFFF] whitespace-nowrap cursor-pointer hover:bg-[#262626]"
           >
-            Crear nivel
+            Create Beatmap
           </button>
         </div>
       </div>
@@ -144,7 +144,7 @@ function DirectionsTutorialSandbox() {
   const [stackHits, setStackHits] = useState(0);
   const [timedHits, setTimedHits] = useState(0);
   const [showDemo, setShowDemo] = useState(false);
-  const [hint, setHint] = useState('Desliza rápido hacia arriba (↑) dentro del recuadro.');
+  const [hint, setHint] = useState('Quickly swipe up (↑) inside the box.');
 
   const lessonRef = useRef(lesson);
   lessonRef.current = lesson;
@@ -197,16 +197,16 @@ function DirectionsTutorialSandbox() {
     fxRef.current.clear();
 
     if (target === 0) {
-      setHint('Lección 1: Desliza rápido hacia arriba (↑ N).');
+      setHint('Lesson 1: Quickly swipe up (↑ N).');
     } else if (target === 1) {
-      setHint('Lección 2: Ahora en diagonal hacia arriba-derecha (↗ NE).');
+      setHint('Lesson 2: Now swipe diagonally up-right (↗ NE).');
     } else if (target === 2) {
-      setHint('Lección 3: Hay 2 flechas encimadas (×2). Desliza dos veces a la derecha (→).');
+      setHint('Lesson 3: 2 stacked arrows (×2). Swipe right (→) twice in succession.');
     } else if (target === 3) {
       startTimedSequence();
-      setHint('Lección 4: Desliza en cada dirección justo cuando el anillo llegue al borde.');
+      setHint('Lesson 4: Swipe in each direction right as the ring reaches the compass edge.');
     } else {
-      setHint('¡Completaste todas las lecciones de 8 Direcciones!');
+      setHint('All 8 Directions lessons completed!');
     }
   };
 
@@ -255,8 +255,8 @@ function DirectionsTutorialSandbox() {
                 if (!n.resolved && elapsed > n.targetOffsetMs + MISS_MS) {
                   n.resolved = true;
                   feedbackRef.current = {
-                    text: 'Tarde',
-                    subtext: 'Inténtalo al compás',
+                    text: 'Late',
+                    subtext: 'Match the beat',
                     createdAtMs: nowMs,
                   };
                   sfxRef.current?.playSfx('miss');
@@ -416,10 +416,10 @@ function DirectionsTutorialSandbox() {
               ctx.font = '800 18px "Plus Jakarta Sans", sans-serif';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText('¡Completado!', cx, cy - 8);
+              ctx.fillText('Completed!', cx, cy - 8);
               ctx.fillStyle = '#525252';
               ctx.font = '500 12px "DM Sans", sans-serif';
-              ctx.fillText('Listo para jugar niveles reales', cx, cy + 14);
+              ctx.fillText('Ready to play real levels', cx, cy + 14);
             }
 
             fxRef.current.render(ctx, nowMs);
@@ -508,23 +508,23 @@ function DirectionsTutorialSandbox() {
       if (swipeDir === 0) {
         fxRef.current.triggerBurst(x, y, 'perfect', nowMs);
         sfxRef.current?.playSfx('perfect');
-        feedbackRef.current = { text: 'Perfecto', createdAtMs: nowMs };
+        feedbackRef.current = { text: 'Perfect', createdAtMs: nowMs };
         selectLesson(1);
       } else {
         fxRef.current.triggerBurst(x, y, 'miss', nowMs);
         sfxRef.current?.playSfx('miss');
-        feedbackRef.current = { text: 'Desliza ↑', createdAtMs: nowMs };
+        feedbackRef.current = { text: 'Swipe ↑', createdAtMs: nowMs };
       }
     } else if (lesson === 1) {
       if (swipeDir === 1) {
         fxRef.current.triggerBurst(x, y, 'perfect', nowMs);
         sfxRef.current?.playSfx('perfect');
-        feedbackRef.current = { text: 'Perfecto', createdAtMs: nowMs };
+        feedbackRef.current = { text: 'Perfect', createdAtMs: nowMs };
         selectLesson(2);
       } else {
         fxRef.current.triggerBurst(x, y, 'miss', nowMs);
         sfxRef.current?.playSfx('miss');
-        feedbackRef.current = { text: 'Prueba ↗ NE', createdAtMs: nowMs };
+        feedbackRef.current = { text: 'Try ↗ NE', createdAtMs: nowMs };
       }
     } else if (lesson === 2) {
       if (swipeDir === 2) {
@@ -532,16 +532,16 @@ function DirectionsTutorialSandbox() {
         sfxRef.current?.playSfx('perfect');
         const next = stackHits + 1;
         setStackHits(next);
-        feedbackRef.current = { text: next >= 2 ? '¡Doble!' : '1 de 2', createdAtMs: nowMs };
+        feedbackRef.current = { text: next >= 2 ? 'Double!' : '1 of 2', createdAtMs: nowMs };
         if (next >= 2) {
           selectLesson(3);
         } else {
-          setHint('¡Una más! Vuelve a deslizar rápido hacia la derecha (→).');
+          setHint('One more! Quickly swipe right (→) again.');
         }
       } else {
         fxRef.current.triggerBurst(x, y, 'miss', nowMs);
         sfxRef.current?.playSfx('miss');
-        feedbackRef.current = { text: 'Desliza →', createdAtMs: nowMs };
+        feedbackRef.current = { text: 'Swipe →', createdAtMs: nowMs };
       }
     } else if (lesson === 3) {
       const elapsed = nowMs - timedRunRef.current.startedAtMs;
@@ -558,21 +558,21 @@ function DirectionsTutorialSandbox() {
         fxRef.current.triggerBurst(x, y, grade, nowMs);
         sfxRef.current?.playSfx(grade);
         feedbackRef.current = {
-          text: grade === 'perfect' ? 'Perfecto' : 'Bien',
+          text: grade === 'perfect' ? 'Perfect' : 'Good',
           createdAtMs: nowMs,
         };
         const nextCount = timedHits + 1;
         setTimedHits(nextCount);
         if (nextCount >= TIMED_SEQUENCE.length) {
           setLesson(4);
-          setHint('¡Completado! Ya dominas deslizar, diagonales, flechas encimadas y ritmo.');
+          setHint('Completed! You have mastered swiping, diagonals, stacks, and rhythm.');
         }
       } else {
         fxRef.current.triggerBurst(x, y, 'miss', nowMs);
         sfxRef.current?.playSfx('miss');
         feedbackRef.current = {
-          text: 'Fallo',
-          subtext: `Era ${targetMeta.symbol}`,
+          text: 'Miss',
+          subtext: `Was ${targetMeta.symbol}`,
           createdAtMs: nowMs,
         };
       }
@@ -584,11 +584,11 @@ function DirectionsTutorialSandbox() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
         <div>
           <h2 className="font-display text-base font-semibold text-[#0A0A0A]">
-            Práctica · 8 Direcciones (Deslizar)
+            Practice · 8 Directions (Swipe)
           </h2>
           <p className="font-mono text-[11px] tabular-nums text-[#525252]">
-            {lesson < 4 ? `Lección ${lesson + 1} de 4` : 'Completado'}
-            {lesson === 3 ? ` · ${timedHits}/${TIMED_SEQUENCE.length} al ritmo` : ''}
+            {lesson < 4 ? `Lesson ${lesson + 1} of 4` : 'Completed'}
+            {lesson === 3 ? ` · ${timedHits}/${TIMED_SEQUENCE.length} on beat` : ''}
           </p>
         </div>
 
@@ -613,7 +613,7 @@ function DirectionsTutorialSandbox() {
             className="inline-flex items-center gap-1 rounded border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reiniciar</span>
+            <span>Reset</span>
           </button>
         </div>
       </div>
@@ -622,10 +622,10 @@ function DirectionsTutorialSandbox() {
       <div className="mt-2.5 flex flex-wrap gap-1">
         {(
           [
-            { id: 0, label: '1. Recta' },
+            { id: 0, label: '1. Straight' },
             { id: 1, label: '2. Diagonal' },
-            { id: 2, label: '3. Doble ×2' },
-            { id: 3, label: '4. Al ritmo' },
+            { id: 2, label: '3. Double ×2' },
+            { id: 3, label: '4. On beat' },
           ] as const
         ).map((tab) => (
           <button
@@ -670,7 +670,7 @@ function DrawTutorialSandbox() {
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
   const [liveAccuracy, setLiveAccuracy] = useState<number | null>(null);
   const [feedback, setFeedback] = useState(
-    'Toca el punto negro inicial (o pulsa Ver demo) y sigue la guía respetando la pausa.'
+    'Tap the black starting dot (or click Watch demo) and follow the guide honoring the pause.'
   );
 
   const stageRef = useRef(stage);
@@ -739,8 +739,8 @@ function DrawTutorialSandbox() {
     setLiveAccuracy(null);
     setFeedback(
       target === 0
-        ? 'Etapa 1: Presiona el punto negro inicial, avanza y detente en la pausa central.'
-        : 'Etapa 2: Presiona el punto inicial y acelera cuando la curva cambie rápido.'
+        ? 'Stage 1: Press the black start dot, follow the curve, and hold still during the central pause.'
+        : 'Stage 2: Press the start dot and accelerate through the fast curve.'
     );
   };
 
@@ -760,7 +760,7 @@ function DrawTutorialSandbox() {
     };
     setIsDemoPlaying(true);
     setLiveAccuracy(null);
-    setFeedback('Observa cómo el pincel sigue el ritmo y se detiene durante la pausa.');
+    setFeedback('Watch how the brush follows the tempo and halts during the pause.');
   };
 
   useEffect(() => {
@@ -817,7 +817,7 @@ function DrawTutorialSandbox() {
                   sim.mode = 'idle';
                   setIsDemoPlaying(false);
                   fxRef.current.triggerBurst(endPt.x * w, endPt.y * h, 'perfect', nowMs);
-                  setFeedback('Ahora es tu turno: presiona el punto negro inicial y dibújalo.');
+                  setFeedback('Now it is your turn: press the black start dot and draw along the path.');
                 } else {
                   sim.mode = 'done';
                   const ratio = sim.samples > 0 ? sim.inCorridor / sim.samples : 0;
@@ -828,10 +828,10 @@ function DrawTutorialSandbox() {
                   setLiveAccuracy(pct);
                   setFeedback(
                     grade === 'miss'
-                      ? `Precisión ${pct}%. Intenta mantener el trazo dentro del corredor.`
+                      ? `Accuracy ${pct}%. Try staying inside the grey corridor.`
                       : curStage === 0
-                        ? `¡Perfecto (${pct}%)! Prueba ahora la Etapa 2 de cambio de velocidad.`
-                        : `¡Tutorial completado (${pct}%)! Ya dominas el modo Dibujar.`
+                        ? `Perfect (${pct}%)! Now try Stage 2 with speed variation.`
+                        : `Tutorial completed (${pct}%)! You have mastered Draw mode.`
                   );
                 }
               }
@@ -921,23 +921,23 @@ function DrawTutorialSandbox() {
                 ctx.fillStyle = '#0A0A0A';
                 ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Mantén quieto · Pausa', gx, Math.max(22, gy - 22));
+                ctx.fillText('Hold still · Pause', gx, Math.max(22, gy - 22));
               } else if (dist > corridorRef.current * 1.25 && lagX > 0.08) {
                 ctx.fillStyle = '#0A0A0A';
                 ctx.font = '700 12px "Plus Jakarta Sans", sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('¡Acelera!', gx, Math.max(22, gy - 22));
+                ctx.fillText('Speed up!', gx, Math.max(22, gy - 22));
               } else if (guideNow.fast) {
                 ctx.fillStyle = '#525252';
                 ctx.font = '600 11px "DM Sans", sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Rápido →', gx, Math.max(22, gy - 20));
+                ctx.fillText('Fast →', gx, Math.max(22, gy - 20));
               }
             } else if (sim.mode === 'demo' && guideNow.waiting) {
               ctx.fillStyle = '#0A0A0A';
               ctx.font = '700 11px "DM Sans", sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText('Pausa...', gx, Math.max(22, gy - 20));
+              ctx.fillText('Pause...', gx, Math.max(22, gy - 20));
             }
 
             fxRef.current.render(ctx, nowMs);
@@ -979,8 +979,8 @@ function DrawTutorialSandbox() {
     sfxRef.current?.playSfx('tick');
     setFeedback(
       stage === 0
-        ? 'Sigue el círculo dentro de la banda gris y espera quieto en la pausa.'
-        : 'Sigue la guía dentro del corredor y acelera en la curva final.'
+        ? 'Follow the circle inside the grey band and hold still during the pause.'
+        : 'Follow the guide inside the corridor and speed up along the final curve.'
     );
   };
 
@@ -1007,7 +1007,7 @@ function DrawTutorialSandbox() {
       sim.isDown = false;
       sim.mode = 'idle';
       sfxRef.current?.playSfx('miss');
-      setFeedback('Soltaste antes de llegar al final. Toca el punto negro inicial para reintentar.');
+      setFeedback('Released before reaching the end. Tap the black starting dot to retry.');
     }
     sim.isDown = false;
   };
@@ -1017,11 +1017,11 @@ function DrawTutorialSandbox() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
         <div>
           <h2 className="font-display text-base font-semibold text-[#0A0A0A]">
-            Práctica · Dibujar en Tiempo Real
+            Practice · Real-time Draw
           </h2>
           <p className="font-mono text-[11px] tabular-nums text-[#525252]">
-            Etapa {stage + 1} de 2
-            {liveAccuracy !== null ? ` · Precisión ${liveAccuracy}%` : ''}
+            Stage {stage + 1} of 2
+            {liveAccuracy !== null ? ` · Accuracy ${liveAccuracy}%` : ''}
           </p>
         </div>
 
@@ -1037,7 +1037,7 @@ function DrawTutorialSandbox() {
             }`}
           >
             <Play className="h-3.5 w-3.5" />
-            <span>Ver demo</span>
+            <span>Watch demo</span>
           </button>
           <button
             type="button"
@@ -1045,7 +1045,7 @@ function DrawTutorialSandbox() {
             className="inline-flex items-center gap-1 rounded border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reiniciar</span>
+            <span>Reset</span>
           </button>
         </div>
       </div>
@@ -1062,7 +1062,7 @@ function DrawTutorialSandbox() {
                 : 'border-[#E5E5E5] bg-[#FAFAFA] text-[#525252] hover:text-[#0A0A0A]'
             }`}
           >
-            1. Pausa
+            1. Pause
           </button>
           <button
             type="button"
@@ -1073,16 +1073,16 @@ function DrawTutorialSandbox() {
                 : 'border-[#E5E5E5] bg-[#FAFAFA] text-[#525252] hover:text-[#0A0A0A]'
             }`}
           >
-            2. Velocidad
+            2. Speed
           </button>
         </div>
 
         <div className="inline-flex border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
           {(
             [
-              { val: 0.055, label: 'Estrecho' },
+              { val: 0.055, label: 'Narrow' },
               { val: 0.085, label: 'Normal' },
-              { val: 0.12, label: 'Amplio' },
+              { val: 0.12, label: 'Wide' },
             ] as const
           ).map((w) => (
             <button

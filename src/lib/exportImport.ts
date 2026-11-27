@@ -60,7 +60,7 @@ function sanitizeFileSlug(name: string): string {
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
-      .slice(0, 48) || 'nivel-inkbeat'
+      .slice(0, 48) || 'inkbeat-level'
   );
 }
 
@@ -150,7 +150,7 @@ export async function exportAllLevels(): Promise<number> {
     entries,
   };
 
-  triggerJsonDownload(payload, `inkbeat-biblioteca-${dateTag}.sumibeat.json`);
+  triggerJsonDownload(payload, `inkbeat-library-${dateTag}.sumibeat.json`);
   return entries.length;
 }
 
@@ -170,7 +170,7 @@ export async function importSumiBeatFile(file: File): Promise<LevelRecord[]> {
   try {
     parsed = JSON.parse(text) as AnyExportFile;
   } catch {
-    throw new Error('El archivo no tiene formato JSON válido de InkBeat.');
+    throw new Error('File does not have a valid InkBeat JSON format.');
   }
 
   let entries: ExportedLevelEntry[] = [];
@@ -179,11 +179,11 @@ export async function importSumiBeatFile(file: File): Promise<LevelRecord[]> {
   } else if (parsed.format === 'sumibeat-bundle' && Array.isArray(parsed.entries)) {
     entries = parsed.entries.filter(isValidEntry);
   } else {
-    throw new Error('El archivo seleccionado no corresponde a un nivel exportado de InkBeat.');
+    throw new Error('The selected file is not an exported InkBeat level or bundle.');
   }
 
   if (entries.length === 0) {
-    throw new Error('No se encontraron niveles válidos dentro del archivo.');
+    throw new Error('No valid levels found inside the file.');
   }
 
   const imported: LevelRecord[] = [];

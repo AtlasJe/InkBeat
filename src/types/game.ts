@@ -13,14 +13,14 @@ export interface DirectionMeta {
 }
 
 export const DIRECTIONS: DirectionMeta[] = [
-  { index: 0, name: 'Norte', short: 'N', symbol: '↑', angleRad: -Math.PI / 2, dx: 0, dy: -1 },
-  { index: 1, name: 'Noreste', short: 'NE', symbol: '↗', angleRad: -Math.PI / 4, dx: Math.SQRT1_2, dy: -Math.SQRT1_2 },
-  { index: 2, name: 'Este', short: 'E', symbol: '→', angleRad: 0, dx: 1, dy: 0 },
-  { index: 3, name: 'Sureste', short: 'SE', symbol: '↘', angleRad: Math.PI / 4, dx: Math.SQRT1_2, dy: Math.SQRT1_2 },
-  { index: 4, name: 'Sur', short: 'S', symbol: '↓', angleRad: Math.PI / 2, dx: 0, dy: 1 },
-  { index: 5, name: 'Suroeste', short: 'SO', symbol: '↙', angleRad: (3 * Math.PI) / 4, dx: -Math.SQRT1_2, dy: Math.SQRT1_2 },
-  { index: 6, name: 'Oeste', short: 'O', symbol: '←', angleRad: Math.PI, dx: -1, dy: 0 },
-  { index: 7, name: 'Noroeste', short: 'NO', symbol: '↖', angleRad: (-3 * Math.PI) / 4, dx: -Math.SQRT1_2, dy: -Math.SQRT1_2 },
+  { index: 0, name: 'North', short: 'N', symbol: '↑', angleRad: -Math.PI / 2, dx: 0, dy: -1 },
+  { index: 1, name: 'Northeast', short: 'NE', symbol: '↗', angleRad: -Math.PI / 4, dx: Math.SQRT1_2, dy: -Math.SQRT1_2 },
+  { index: 2, name: 'East', short: 'E', symbol: '→', angleRad: 0, dx: 1, dy: 0 },
+  { index: 3, name: 'Southeast', short: 'SE', symbol: '↘', angleRad: Math.PI / 4, dx: Math.SQRT1_2, dy: Math.SQRT1_2 },
+  { index: 4, name: 'South', short: 'S', symbol: '↓', angleRad: Math.PI / 2, dx: 0, dy: 1 },
+  { index: 5, name: 'Southwest', short: 'SW', symbol: '↙', angleRad: (3 * Math.PI) / 4, dx: -Math.SQRT1_2, dy: Math.SQRT1_2 },
+  { index: 6, name: 'West', short: 'W', symbol: '←', angleRad: Math.PI, dx: -1, dy: 0 },
+  { index: 7, name: 'Northwest', short: 'NW', symbol: '↖', angleRad: (-3 * Math.PI) / 4, dx: -Math.SQRT1_2, dy: -Math.SQRT1_2 },
 ];
 
 export function vectorToDirection(dx: number, dy: number): DirectionIndex {
@@ -134,17 +134,17 @@ export const PEN_COLOR_PALETTE: Array<{
   hex: string;
 }> = [
   { id: 'negro', label: 'Sumi', hex: '#0A0A0A' },
-  { id: 'carbon', label: 'Carbón', hex: '#3F3F46' },
+  { id: 'carbon', label: 'Charcoal', hex: '#3F3F46' },
   { id: 'sepia', label: 'Sepia', hex: '#5C3D2E' },
-  { id: 'indigo', label: 'Índigo', hex: '#1E3A8A' },
-  { id: 'ceruleo', label: 'Cerúleo', hex: '#0284C7' },
+  { id: 'indigo', label: 'Indigo', hex: '#1E3A8A' },
+  { id: 'ceruleo', label: 'Cerulean', hex: '#0284C7' },
   { id: 'jade', label: 'Jade', hex: '#059669' },
-  { id: 'ambar', label: 'Ámbar', hex: '#D97706' },
-  { id: 'bermellon', label: 'Bermellón', hex: '#EA580C' },
-  { id: 'sanguina', label: 'Sanguina', hex: '#7F1D1D' },
-  { id: 'carmesi', label: 'Carmesí', hex: '#DC2626' },
+  { id: 'ambar', label: 'Amber', hex: '#D97706' },
+  { id: 'bermellon', label: 'Vermilion', hex: '#EA580C' },
+  { id: 'sanguina', label: 'Sanguine', hex: '#7F1D1D' },
+  { id: 'carmesi', label: 'Crimson', hex: '#DC2626' },
   { id: 'magenta', label: 'Magenta', hex: '#DB2777' },
-  { id: 'violeta', label: 'Violeta', hex: '#7C3AED' },
+  { id: 'violeta', label: 'Violet', hex: '#7C3AED' },
 ];
 
 export type PenPressureCurve = 'lineal' | 'suave' | 'firme' | 'ligera';
@@ -274,14 +274,14 @@ export const DEFAULT_PEN_CONFIG: PenConfig = {
 export const PEN_PRESETS: CustomPenPreset[] = [
   {
     id: 'sumi-clasico',
-    name: 'Pincel Sumi',
-    description: 'Punta orgánica con cola afilada y salpicaduras leves',
+    name: 'Sumi Brush',
+    description: 'Organic tip with sharp taper and subtle ink splatter',
     config: { ...DEFAULT_PEN_CONFIG },
   },
   {
     id: 'pluma-g',
-    name: 'Pluma G (Manga)',
-    description: 'Contraste firme por presión y terminación muy fina',
+    name: 'G-Pen (Manga)',
+    description: 'Firm pressure contrast and fine hair-thin finish',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'pluma-g',
@@ -311,8 +311,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'caligrafia-bisel',
-    name: 'Pluma Biselada',
-    description: 'Punta plana inclinada sensible al ángulo del trazo',
+    name: 'Chisel Nib Calligraphy',
+    description: 'Flat angled nib responsive to stroke direction',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'caligrafia-bisel',
@@ -343,8 +343,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'estilografo',
-    name: 'Estilógrafo Técnico',
-    description: 'Trazo constante de precisión sin variación de grosor',
+    name: 'Technical Fineliner',
+    description: 'Consistent precision stroke with no thickness variation',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'estilografo',
@@ -376,8 +376,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'kasure-seco',
-    name: 'Pincel Seco (Kasure)',
-    description: 'Cerdas abiertas que dejan textura seca al deslizar rápido',
+    name: 'Dry Brush (Kasure)',
+    description: 'Split bristles creating dry texture on fast swipes',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'kasure-seco',
@@ -410,8 +410,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'carboncillo-aspero',
-    name: 'Carboncillo Áspero',
-    description: 'Grano mineral sobre papel lino con dispersión suave',
+    name: 'Rough Charcoal',
+    description: 'Mineral grain on linen paper with soft dispersion',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'carboncillo-aspero',
@@ -446,8 +446,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'aerografo-tinta',
-    name: 'Aguada / Aerógrafo',
-    description: 'Tinta difusa con borde suave ideal para trazos amplios',
+    name: 'Ink Wash / Airbrush',
+    description: 'Soft diffused ink ideal for broad expressive strokes',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'aerografo-tinta',
@@ -477,8 +477,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'punteado-ritmo',
-    name: 'Sellos Rítmicos',
-    description: 'Puntos separados con variación orgánica de tamaño',
+    name: 'Rhythm Stamping',
+    description: 'Spaced ink dots with organic size variation',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'punteado-ritmo',
@@ -508,8 +508,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'pluma-hueca',
-    name: 'Pluma Hueca (Contorno)',
-    description: 'Trazo con centro blanco y borde exterior definido estilo manga',
+    name: 'Hollow Pen (Outline)',
+    description: 'Hollow white center with crisp outer outline manga-style',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'pluma-hueca',
@@ -533,8 +533,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'doble-pluma',
-    name: 'Doble Pluma Paralela',
-    description: 'Dibuja dos trazos paralelos simultáneos tipo pentagrama',
+    name: 'Dual Parallel Pen',
+    description: 'Draws two simultaneous parallel lines like musical staves',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'doble-pluma',
@@ -557,8 +557,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'trama-manga',
-    name: 'Trama Manga (Puntos)',
-    description: 'Relleno con retícula de puntos estilo cómic japonés',
+    name: 'Manga Screentone (Dots)',
+    description: 'Halftone dot screentone pattern in Japanese manga style',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'trama-manga',
@@ -582,8 +582,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'indigo-washi',
-    name: 'Tinta Índigo Washi',
-    description: 'Pigmento azul índigo oscuro con halo suave y papel washi',
+    name: 'Indigo Washi Ink',
+    description: 'Deep indigo blue ink with soft halo on washi paper',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'indigo-washi',
@@ -608,8 +608,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'linea-discontinua',
-    name: 'Trazo Discontinuo',
-    description: 'Línea cortada rítmica estilo partitura con remate plano',
+    name: 'Dashed Stave',
+    description: 'Rhythmic broken stroke like musical notes with flat cap',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'linea-discontinua',
@@ -630,8 +630,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'pincel-diamante',
-    name: 'Sellos Diamante',
-    description: 'Rombos giratorios con destellos de partículas al trazar',
+    name: 'Diamond Stamping',
+    description: 'Rotating diamond stamps with sparkling particle trail',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'pincel-diamante',
@@ -652,8 +652,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'relieve-indigo',
-    name: 'Tinta con Relieve',
-    description: 'Pigmento sepia con sombra desplazada sobre papel',
+    name: 'Embossed Ink',
+    description: 'Warm sepia pigment with offset paper drop shadow',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'relieve-indigo',
@@ -671,8 +671,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'cinta-cromatica',
-    name: 'Cinta Cromática',
-    description: 'Doble trazo con espectro de color continuo y chispas',
+    name: 'Chromatic Ribbon',
+    description: 'Dual stroke with flowing rainbow gradient and sparks',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'cinta-cromatica',
@@ -690,8 +690,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'sello-bermellon',
-    name: 'Sello Bermellón',
-    description: 'Tinta roja hanko intensa estilo sello tradicional japonés',
+    name: 'Vermilion Seal (Hanko)',
+    description: 'Vibrant red ink stamp in traditional Japanese seal style',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'sello-bermellon',
@@ -710,8 +710,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'bambu-jade',
-    name: 'Bambú Jade',
-    description: 'Pincel verde esmeralda con cerdas abiertas sobre papel',
+    name: 'Jade Bamboo',
+    description: 'Emerald green sumi brush with open bristles on paper',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'bambu-jade',
@@ -731,8 +731,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'atardecer-bicolor',
-    name: 'Tinta Atardecer',
-    description: 'Degradado cálido de carmesí a ámbar con halo suave',
+    name: 'Sunset Gradient',
+    description: 'Warm gradient from crimson to amber with soft glow',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'atardecer-bicolor',
@@ -751,8 +751,8 @@ export const PEN_PRESETS: CustomPenPreset[] = [
   },
   {
     id: 'resplandor-violeta',
-    name: 'Resplandor Violeta',
-    description: 'Trazo violeta eléctrico con halo luminoso y destellos',
+    name: 'Violet Glow',
+    description: 'Electric violet stroke with luminous halo and particle flares',
     config: {
       ...DEFAULT_PEN_CONFIG,
       presetId: 'resplandor-violeta',
@@ -930,10 +930,10 @@ export interface PlayModifiers {
 export type LevelDifficulty = 'suave' | 'normal' | 'intenso' | 'maestro';
 
 export const LEVEL_DIFFICULTY_OPTIONS: Array<{ id: LevelDifficulty; label: string }> = [
-  { id: 'suave', label: 'Suave' },
+  { id: 'suave', label: 'Easy' },
   { id: 'normal', label: 'Normal' },
-  { id: 'intenso', label: 'Intenso' },
-  { id: 'maestro', label: 'Maestro' },
+  { id: 'intenso', label: 'Hard' },
+  { id: 'maestro', label: 'Master' },
 ];
 
 export function getDifficultyLabel(difficulty?: LevelDifficulty): string {

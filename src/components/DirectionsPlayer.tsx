@@ -444,6 +444,44 @@ export function DirectionsPlayer({
     setIsPaused(false);
   };
 
+  const seekPlayerTo = (targetT: number) => {
+    const engine = audioRef.current;
+    if (!engine) return;
+    const dur = engine.getDuration() || level.duration;
+    const clamped = Math.max(0, Math.min(dur, targetT));
+
+    engine.seek(clamped);
+    const vid = videoRef.current;
+    if (vid) {
+      vid.currentTime = clamped % (vid.duration || dur);
+    }
+
+    const st = gameStateRef.current;
+    const resolved = new Set<string>();
+    for (const ev of normalizeFlickEvents(level.directionEvents || [])) {
+      if (ev.time < clamped) {
+        resolved.add(ev.id);
+      }
+    }
+    st.resolvedIds = resolved;
+    st.finished = false;
+
+    setHud((h) => ({
+      ...h,
+      time: clamped,
+    }));
+
+    if (isPaused) {
+      setIsPlaying(false);
+    } else {
+      setIsPlaying(true);
+      setIsPaused(false);
+      if (!engine.isPlaying()) {
+        engine.play(clamped, modifiersRef.current.playbackRate);
+      }
+    }
+  };
+
   // Main 60-120fps game & render loop
   useEffect(() => {
     let raf = 0;
@@ -1056,22 +1094,22 @@ export function DirectionsPlayer({
                 audioRef.current?.stop();
                 onExit();
               }}
-              aria-label="Salir"
+              aria-label="Exit"
               className="inline-flex h-10 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 sm:px-3 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Salir</span>
+              <span className="hidden sm:inline">Exit</span>
             </button>
             <button
               type="button"
               onClick={togglePause}
               disabled={!isReady}
-              aria-label={isPaused ? 'Reanudar' : 'Pausa'}
+              aria-label={isPaused ? 'Resume' : 'Pause'}
               className="inline-flex h-10 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 sm:px-3 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               {isPaused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">
-                {resumeCountdown !== null ? 'Pausa' : isPaused ? 'Reanudar' : 'Pausa'}
+                {resumeCountdown !== null ? 'Pause' : isPaused ? 'Resume' : 'Pause'}
               </span>
             </button>
 
@@ -1080,7 +1118,7 @@ export function DirectionsPlayer({
               onClick={() =>
                 onChangeModifiers({ ...modifiers, assistsEnabled: !modifiers.assistsEnabled })
               }
-              aria-label={modifiers.assistsEnabled ? 'Desactivar ayudas visuales' : 'Activar ayudas visuales'}
+              aria-label={modifiers.assistsEnabled ? 'Disable visual assists' : 'Enable visual assists'}
               className={`inline-flex h-10 items-center gap-1 rounded-md border px-2.5 text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 modifiers.assistsEnabled
                   ? 'border-[#0A0A0A] bg-[#FFFFFF] text-[#0A0A0A]'
@@ -1088,7 +1126,7 @@ export function DirectionsPlayer({
               }`}
             >
               {modifiers.assistsEnabled ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{modifiers.assistsEnabled ? 'Ayudas' : 'Sin ayudas'}</span>
+              <span className="hidden sm:inline">{modifiers.assistsEnabled ? 'Assists' : 'No assists'}</span>
             </button>
 
             <button
@@ -1124,8 +1162,18 @@ export function DirectionsPlayer({
         </div>
 
         {/* Thin monochrome progress bar & optional survival indicator */}
-        <div className="mt-2 flex items-center gap-2.5">
-          <div className="h-1 flex-1 bg-[#E5E5E5]">
+        <div
+          className="mt-2 flex items-center gap-2.5 cursor-pointer select-none group py-0.5"
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const pct = x / rect.width;
+            const targetT = pct * (hud.duration || level.duration);
+            seekPlayerTo(targetT);
+          }}
+          title="Click or drag to seek timeline"
+        >
+          <div className="h-2 flex-1 bg-[#E5E5E5] relative group-hover:bg-[#D4D4D4] transition-colors rounded-sm overflow-hidden">
             <div
               className="h-full bg-[#0A0A0A] transition-none"
               style={{ width: `${progressPct}%` }}
@@ -1491,6 +1539,29 @@ export function DirectionsPlayer({
                       />
                       <span>Otro</span>
                     </label>
+                  </div>
+                  <div className="mt-3 border-t border-[#F0F0F0] pt-3">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-[11px] font-medium text-[#0A0A0A]">Estabilizador de trazo</span>
+                      <span className="font-mono text-[11px] text-[#525252]">{modifiers.penConfig.stabilizer} / 10</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={10}
+                      step={1}
+                      value={modifiers.penConfig.stabilizer}
+                      onChange={(e) =>
+                        onChangeModifiers({
+                          ...modifiers,
+                          penConfig: {
+                            ...modifiers.penConfig,
+                            stabilizer: Number(e.target.value),
+                          },
+                        })
+                      }
+                      className="w-full accent-[#0A0A0A] cursor-pointer"
+                    />
                   </div>
                 </div>
               </div>

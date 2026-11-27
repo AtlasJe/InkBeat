@@ -643,7 +643,7 @@ export function DirectionsEditor({
   const handleSaveClick = async () => {
     const updated = buildUpdatedLevel();
     await onSave(updated);
-    setSaveNotice('Guardado localmente');
+    setSaveNotice('Saved locally');
     window.setTimeout(() => setSaveNotice(null), 2000);
   };
 
@@ -743,14 +743,14 @@ export function DirectionsEditor({
               className="inline-flex h-10 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Biblioteca</span>
+              <span>Library</span>
             </button>
 
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              aria-label="Título del nivel"
+              aria-label="Level title"
               className="min-w-0 flex-1 border-b border-transparent bg-transparent px-1 py-1 font-display text-sm font-semibold text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none sm:text-base"
             />
           </div>
@@ -764,7 +764,7 @@ export function DirectionsEditor({
                 type="button"
                 disabled={!historyFlags.canUndo}
                 onClick={handleUndo}
-                aria-label="Deshacer"
+                aria-label="Undo"
                 className={`inline-flex h-9 items-center gap-1 px-2.5 text-xs font-medium whitespace-nowrap ${
                   historyFlags.canUndo
                     ? 'text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]'
@@ -777,7 +777,7 @@ export function DirectionsEditor({
                 type="button"
                 disabled={!historyFlags.canRedo}
                 onClick={handleRedo}
-                aria-label="Rehacer"
+                aria-label="Redo"
                 className={`inline-flex h-9 items-center gap-1 border-l border-[#D4D4D4] px-2.5 text-xs font-medium whitespace-nowrap ${
                   historyFlags.canRedo
                     ? 'text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]'
@@ -793,7 +793,7 @@ export function DirectionsEditor({
               className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Personalizar</span>
+              <span className="hidden sm:inline">Customize</span>
             </button>
             <button
               type="button"
@@ -801,7 +801,7 @@ export function DirectionsEditor({
               className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Guardar</span>
+              <span>Save</span>
             </button>
             {onExport && (
               <button
@@ -810,10 +810,10 @@ export function DirectionsEditor({
                   const updated = buildUpdatedLevel();
                   await onSave(updated);
                   await onExport(updated);
-                  setSaveNotice('Nivel exportado');
+                  setSaveNotice('Level exported');
                   window.setTimeout(() => setSaveNotice(null), 2000);
                 }}
-                aria-label="Exportar nivel"
+                aria-label="Export level"
                 className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -830,7 +830,7 @@ export function DirectionsEditor({
               }`}
             >
               <Play className="h-3.5 w-3.5" />
-              <span>Probar</span>
+              <span>Test</span>
             </button>
           </div>
         </div>
@@ -845,7 +845,7 @@ export function DirectionsEditor({
               type="button"
               onClick={() => seekTo(0)}
               className="inline-flex h-10 w-10 items-center justify-center border border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5] sm:h-9 sm:w-9"
-              title="Volver al inicio"
+              title="Return to start"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -855,7 +855,7 @@ export function DirectionsEditor({
               className="inline-flex h-10 items-center gap-1.5 bg-[#0A0A0A] px-4 text-xs font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#262626] sm:h-9"
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span>{isPlaying ? 'Pausar' : 'Reproducir'}</span>
+              <span>{isPlaying ? 'Pause' : 'Play'}</span>
             </button>
 
             <span className="ml-1 font-mono text-xs font-medium tabular-nums text-[#0A0A0A] sm:ml-2 sm:text-sm">
@@ -885,7 +885,7 @@ export function DirectionsEditor({
                 type="button"
                 disabled={events.length === 0}
                 onClick={handleCopyBar}
-                title="Copiar los gestos de los próximos 4 pulsos desde el cabezal"
+                title="Copy gestures for the next 4 beats from the playhead"
                 className={`inline-flex h-9 items-center gap-1 border px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                   events.length > 0
                     ? 'border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]'
@@ -893,13 +893,13 @@ export function DirectionsEditor({
                 }`}
               >
                 <ClipboardCopy className="h-3.5 w-3.5" />
-                <span>Copiar 4 pulsos</span>
+                <span>Copy 4 beats</span>
               </button>
               <button
                 type="button"
                 disabled={copiedPattern.length === 0}
                 onClick={handlePasteAtPlayhead}
-                title="Pegar el tramo copiado en la posición del cabezal"
+                title="Paste copied section at playhead position"
                 className={`inline-flex h-9 items-center gap-1 border px-2.5 text-xs font-medium whitespace-nowrap shrink-0 ${
                   copiedPattern.length > 0
                     ? 'border-[#0A0A0A] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer hover:bg-[#0A0A0A] hover:text-[#FFFFFF]'
@@ -907,7 +907,7 @@ export function DirectionsEditor({
                 }`}
               >
                 <ClipboardPaste className="h-3.5 w-3.5" />
-                <span>Pegar{copiedPattern.length > 0 ? ` (${copiedPattern.length})` : ''}</span>
+                <span>Paste{copiedPattern.length > 0 ? ` (${copiedPattern.length})` : ''}</span>
               </button>
             </div>
           </div>
@@ -933,17 +933,17 @@ export function DirectionsEditor({
                   ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
                   : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#525252] hover:text-[#0A0A0A]'
               }`}
-              title="Activar o desactivar clic de metrónomo al reproducir"
+              title="Toggle metronome click during playback"
             >
-              <span>{metronomeEnabled ? 'Metrónomo: Sí' : 'Metrónomo: No'}</span>
+              <span>{metronomeEnabled ? 'Metronome: On' : 'Metronome: Off'}</span>
             </button>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-medium text-[#525252]">Rejilla</span>
+              <span className="text-xs font-medium text-[#525252]">Grid</span>
               <div className="inline-flex border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                 {(
                   [
-                    { val: 0, label: 'Libre' },
+                    { val: 0, label: 'Free' },
                     { val: 1, label: '1/1' },
                     { val: 2, label: '1/2' },
                     { val: 4, label: '1/4' },
@@ -970,7 +970,7 @@ export function DirectionsEditor({
                 type="button"
                 onClick={() => setPxPerSec((p) => Math.max(50, p - 25))}
                 className="p-2 text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
-                title="Alejar zoom"
+                title="Zoom out"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
               </button>
@@ -981,7 +981,7 @@ export function DirectionsEditor({
                 type="button"
                 onClick={() => setPxPerSec((p) => Math.min(260, p + 25))}
                 className="p-2 text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
-                title="Acercar zoom"
+                title="Zoom in"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
               </button>
@@ -1009,10 +1009,10 @@ export function DirectionsEditor({
           <section className="border border-[#E5E5E5] bg-[#FFFFFF] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
               <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                Insertar flecha en {formatTime(currentTime)}
+                Insert arrow at {formatTime(currentTime)}
               </h2>
               <span className="font-mono text-[11px] font-medium text-[#525252]">
-                {events.length} gestos
+                {events.length} gestures
               </span>
             </div>
 
@@ -1025,7 +1025,7 @@ export function DirectionsEditor({
                         key={`center-${cellIdx}`}
                         className="flex h-16 w-16 items-center justify-center border border-[#E5E5E5] bg-[#FAFAFA] text-[11px] font-medium text-[#525252]"
                       >
-                        Desliza
+                        Swipe
                       </div>
                     );
                   }
@@ -1046,7 +1046,7 @@ export function DirectionsEditor({
               </div>
 
               <p className="text-center text-xs leading-relaxed text-[#525252]">
-                Toca una dirección para añadir una flecha en el cabezal o arrastra los marcadores de la línea de tiempo con el dedo.
+                Tap a direction to add an arrow at the playhead or drag timeline markers with touch.
               </p>
             </div>
           </section>
@@ -1055,7 +1055,7 @@ export function DirectionsEditor({
           <section className="flex flex-col border border-[#E5E5E5] bg-[#FFFFFF] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
               <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                Pad de grabación en vivo
+                Live recording pad
               </h2>
               <button
                 type="button"
@@ -1067,7 +1067,7 @@ export function DirectionsEditor({
                 }`}
               >
                 <Circle className={`h-2.5 w-2.5 ${liveRecordMode ? 'fill-white' : ''}`} />
-                <span>{liveRecordMode ? 'Grabando al reproducir' : 'Activar grabación'}</span>
+                <span>{liveRecordMode ? 'Recording on playback' : 'Arm live record'}</span>
               </button>
             </div>
 
@@ -1083,8 +1083,8 @@ export function DirectionsEditor({
             </div>
             <p className="mt-2 text-xs text-[#525252]">
               {liveRecordMode
-                ? 'Reproduce el audio y desliza con tu dedo o lápiz óptico sobre el recuadro para registrar gestos al compás.'
-                : 'Activa la grabación y pulsa Reproducir para capturar tus gestos en vivo.'}
+                ? 'Play audio and swipe inside the box with touch or stylus to record gestures in time.'
+                : 'Arm recording and press Play to capture gestures live.'}
             </p>
           </section>
 
@@ -1092,7 +1092,7 @@ export function DirectionsEditor({
           <section className="border border-[#E5E5E5] bg-[#FFFFFF] p-4 md:col-span-2">
             <div className="flex items-center justify-between border-b border-[#F0F0F0] pb-3">
               <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                Elemento seleccionado
+                Selected element
               </h2>
               {selectedEvent && (
                 <button
@@ -1101,22 +1101,22 @@ export function DirectionsEditor({
                   className="inline-flex items-center gap-1 text-xs font-medium text-[#525252] cursor-pointer hover:text-[#0A0A0A]"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Eliminar</span>
+                  <span>Delete</span>
                 </button>
               )}
             </div>
 
             {!selectedEvent ? (
               <p className="mt-4 text-xs leading-relaxed text-[#525252]">
-                Selecciona cualquier marcador en la línea de tiempo inferior para editar su dirección o tiempo exacto.
+                Select any marker on the timeline below to edit its direction or precise timing.
               </p>
             ) : (
               <div className="mt-4 space-y-4">
                 <div className="text-xs text-[#525252]">
-                  Tipo: <strong className="text-[#0A0A0A]">Deslizar</strong>
+                  Type: <strong className="text-[#0A0A0A]">Swipe</strong>
                 </div>
                 <label className="block text-xs font-medium text-[#525252]">
-                  Tiempo (segundos)
+                  Time (seconds)
                   <input
                     type="number"
                     step="0.02"
@@ -1138,7 +1138,7 @@ export function DirectionsEditor({
                   />
                 </label>
                 <div>
-                  <span className="block text-xs font-medium text-[#525252]">Dirección</span>
+                  <span className="block text-xs font-medium text-[#525252]">Direction</span>
                   <div className="mt-1.5 grid grid-cols-4 gap-1.5">
                     {DIRECTIONS.map((d) => (
                       <button
@@ -1172,7 +1172,7 @@ export function DirectionsEditor({
                   className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                 >
                   <CopyPlus className="h-3.5 w-3.5" />
-                  <span>Duplicar (+1 pulso)</span>
+                  <span>Duplicate (+1 beat)</span>
                 </button>
               </div>
             )}
@@ -1182,7 +1182,7 @@ export function DirectionsEditor({
               {confirmClearAll ? (
                 <div className="flex flex-col gap-2 border border-[#0A0A0A] bg-[#FAFAFA] p-3 text-center">
                   <span className="text-xs font-semibold text-[#0A0A0A]">
-                    ¿Borrar todos los gestos del nivel?
+                    Delete all gestures in this beatmap?
                   </span>
                   <div className="flex items-center justify-center gap-2">
                     <button
@@ -1190,14 +1190,14 @@ export function DirectionsEditor({
                       onClick={handleDeleteAll}
                       className="rounded bg-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] whitespace-nowrap cursor-pointer hover:bg-[#262626]"
                     >
-                      Sí, borrar todo
+                      Yes, delete all
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmClearAll(false)}
                       className="rounded border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#525252] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                     >
-                      Cancelar
+                      Cancel
                     </button>
                   </div>
                 </div>
@@ -1213,7 +1213,7 @@ export function DirectionsEditor({
                   }`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Borrar todo</span>
+                  <span>Clear all</span>
                 </button>
               )}
             </div>

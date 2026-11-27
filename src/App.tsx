@@ -105,7 +105,7 @@ export default function App() {
       const all = await listLevels();
       setLevels(all);
     } catch {
-      setLoadError('No se pudo acceder al almacenamiento local de niveles.');
+      setLoadError('Could not access local level storage.');
     } finally {
       setIsLoadingLibrary(false);
     }
@@ -143,7 +143,7 @@ export default function App() {
       getLevelVideo(level.id),
     ]);
     if (!full) {
-      setLoadError('No se encontró el archivo de audio local para este nivel.');
+      setLoadError('Local audio file not found for this level.');
       return;
     }
     setActiveSession({ level: full.level, audioData: full.audio.data, video });
@@ -216,7 +216,7 @@ export default function App() {
     setLoadError(null);
     const ok = await exportSingleLevel(levelId, overrideLevel);
     if (!ok) {
-      setLoadError('No se pudo exportar este nivel porque falta su pista de audio local.');
+      setLoadError('Could not export this level because its local audio track is missing.');
     }
   };
 

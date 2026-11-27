@@ -985,14 +985,14 @@ export function DrawEditor({
               className="inline-flex h-10 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Biblioteca</span>
+              <span>Library</span>
             </button>
 
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              aria-label="Título del nivel"
+              aria-label="Level title"
               className="min-w-0 flex-1 border-b border-transparent bg-transparent px-1 py-1 font-display text-sm font-semibold text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none sm:text-base"
             />
           </div>
@@ -1006,7 +1006,7 @@ export function DrawEditor({
                 type="button"
                 disabled={!historyFlags.canUndo}
                 onClick={handleUndo}
-                aria-label="Deshacer"
+                aria-label="Undo"
                 className={`inline-flex h-9 items-center gap-1 px-2.5 text-xs font-medium whitespace-nowrap ${
                   historyFlags.canUndo
                     ? 'text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]'
@@ -1019,7 +1019,7 @@ export function DrawEditor({
                 type="button"
                 disabled={!historyFlags.canRedo}
                 onClick={handleRedo}
-                aria-label="Rehacer"
+                aria-label="Redo"
                 className={`inline-flex h-9 items-center gap-1 border-l border-[#D4D4D4] px-2.5 text-xs font-medium whitespace-nowrap ${
                   historyFlags.canRedo
                     ? 'text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]'
@@ -1035,19 +1035,19 @@ export function DrawEditor({
               className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Personalizar</span>
+              <span className="hidden sm:inline">Customize</span>
             </button>
             <button
               type="button"
               onClick={async () => {
                 await onSave(buildUpdatedLevel());
-                setStatusNotice('Guardado localmente');
+                setStatusNotice('Saved locally');
                 window.setTimeout(() => setStatusNotice(null), 2000);
               }}
               className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Guardar</span>
+              <span>Save</span>
             </button>
             {onExport && (
               <button
@@ -1056,10 +1056,10 @@ export function DrawEditor({
                   const updated = buildUpdatedLevel();
                   await onSave(updated);
                   await onExport(updated);
-                  setStatusNotice('Nivel exportado');
+                  setStatusNotice('Level exported');
                   window.setTimeout(() => setStatusNotice(null), 2000);
                 }}
-                aria-label="Exportar nivel"
+                aria-label="Export level"
                 className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -1081,7 +1081,7 @@ export function DrawEditor({
               }`}
             >
               <Play className="h-3.5 w-3.5" />
-              <span>Probar</span>
+              <span>Test</span>
             </button>
           </div>
         </div>
@@ -1095,7 +1095,7 @@ export function DrawEditor({
               type="button"
               onClick={() => seekTo(0)}
               className="inline-flex h-10 w-10 items-center justify-center border border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5]"
-              title="Ir al principio"
+              title="Return to start"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -1113,7 +1113,7 @@ export function DrawEditor({
                 className={`h-3 w-3 ${isRecordingRun && isPlaying ? 'fill-white' : 'fill-current'}`}
               />
               <span>
-                {isRecordingRun && isPlaying ? 'Detener' : 'Grabar en vivo'}
+                {isRecordingRun && isPlaying ? 'Stop' : 'Live Record'}
               </span>
             </button>
 
@@ -1127,7 +1127,7 @@ export function DrawEditor({
               ) : (
                 <Play className="h-3.5 w-3.5" />
               )}
-              <span>{isPlaying && !isRecordingRun ? 'Pausar' : 'Escuchar'}</span>
+              <span>{isPlaying && !isRecordingRun ? 'Pause' : 'Listen'}</span>
             </button>
 
             <span className="ml-1 font-mono text-xs sm:text-sm font-medium tabular-nums text-[#0A0A0A]">
@@ -1157,9 +1157,9 @@ export function DrawEditor({
                   ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
                   : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#525252] hover:text-[#0A0A0A]'
               }`}
-              title="Activar o desactivar clic de metrónomo al grabar o escuchar"
+              title="Enable or disable metronome click during recording or listening"
             >
-              <span>{metronomeEnabled ? 'Metrónomo: Sí' : 'Metrónomo: No'}</span>
+              <span>{metronomeEnabled ? 'Metronome: Yes' : 'Metronome: No'}</span>
             </button>
 
             <button
@@ -1170,13 +1170,13 @@ export function DrawEditor({
                   ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
                   : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#525252] hover:text-[#0A0A0A]'
               }`}
-              title="Mostrar u ocultar fantasma del trazo anterior y siguiente"
+              title="Show or hide previous and next stroke ghosts"
             >
-              <span>{showGhostStrokes ? 'Fantasma: Sí' : 'Fantasma: No'}</span>
+              <span>{showGhostStrokes ? 'Ghost: Yes' : 'Ghost: No'}</span>
             </button>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-[#525252]">Estabilizador</span>
+              <span className="text-xs font-medium text-[#525252]">Stabilizer</span>
               <div className="inline-flex border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                 {STABILIZER_PRESETS.map((preset) => (
                   <button

@@ -45,7 +45,7 @@ export function TopBar({ onNavigateHome, onCreateNew }: TopBarProps) {
             className="inline-flex h-9 items-center gap-1 rounded-md bg-[#0A0A0A] px-3 text-xs font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Nuevo</span>
+            <span>New</span>
           </button>
         </div>
       </div>
@@ -63,16 +63,16 @@ const NAV_ITEMS: Array<{
   label: string;
   Icon: typeof Library;
 }> = [
-  { id: 'LIBRARY', label: 'Biblioteca', Icon: Library },
-  { id: 'PEN_STUDIO', label: 'Pincel', Icon: PenTool },
-  { id: 'CREATE', label: 'Componer', Icon: PlusCircle },
+  { id: 'LIBRARY', label: 'Library', Icon: Library },
+  { id: 'PEN_STUDIO', label: 'Brush', Icon: PenTool },
+  { id: 'CREATE', label: 'Compose', Icon: PlusCircle },
   { id: 'GUIDE', label: 'Tutorial', Icon: BookOpen },
 ];
 
 export function BottomNav({ currentView, onNavigate }: BottomNavProps) {
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label="Main navigation"
       className="fixed bottom-0 left-1/2 z-30 w-full max-w-[840px] -translate-x-1/2 border-t border-[#E5E5E5] bg-[#FFFFFF]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-4">
