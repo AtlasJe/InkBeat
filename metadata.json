@@ -1,0 +1,6 @@
+{
+  "name": "SumiBeat",
+  "description": "Juego de ritmo táctil y con lápiz óptico en blanco y negro tipo tinta con modo de 8 direcciones, modo de dibujo en tiempo real y editores locales sobre tus propios archivos MP3 y WAV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

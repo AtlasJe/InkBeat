@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#FFFFFF"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" stroke="#0A0A0A" stroke-width="2.5"/>
+  <!-- Unified brush-note silhouette: brush bristles = notehead, ferrule + handle = stem, ink stroke = flag -->
+  <!-- Brush handle (stem) + sweeping ink flag -->
+  <path
+    d="M30.2 8.5C31.7 8.5 32.7 9.6 33.4 11.2C36 16.5 47.5 20.5 47.5 31.8C47.5 36.8 44.8 41.2 41.2 43.2C43.2 39 43.5 34.4 41.4 30.2C39.6 26.7 36.2 24.4 33 22.8V35H27.8L29 10.6C29.1 9.3 29.5 8.5 30.2 8.5Z"
+    fill="#0A0A0A"
+  />
+  <!-- Ferrule collar connecting handle to bristle notehead -->
+  <path
+    d="M27.2 35.5H33.6L34.4 42.2H26.4L27.2 35.5Z"
+    fill="#FFFFFF"
+    stroke="#0A0A0A"
+    stroke-width="2.2"
+    stroke-linejoin="round"
+  />
+  <!-- Plump tilted brush bristle tuft forming the musical notehead -->
+  <path
+    d="M26.5 42C20.8 42.2 17.5 46.8 14 51.8C19.6 54.4 27.6 53.8 31.6 49.4C33.8 47 34.4 44 33.8 42H26.5Z"
+    fill="#0A0A0A"
+  />
+  <!-- Subtle bristle highlights inside the notehead -->
+  <path
+    d="M24.2 44.8C22 46.4 20.6 48.2 19.2 49.8"
+    stroke="#FFFFFF"
+    stroke-width="1.6"
+    stroke-linecap="round"
+  />
+</svg>
