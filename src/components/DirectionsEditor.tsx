@@ -468,7 +468,11 @@ export function DirectionsEditor({
   const handleTimelinePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = timelineCanvasRef.current;
     if (!canvas) return;
-    canvas.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'mouse') {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {}
+    }
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -992,7 +996,23 @@ export function DirectionsEditor({
         {/* Scrollable Waveform + Event Timeline */}
         <div
           ref={timelineScrollRef}
-          className="w-full overflow-x-auto border border-[#D4D4D4] bg-[#FFFFFF]"
+          className="w-full overflow-x-auto border border-[#D4D4D4] bg-[#FFFFFF] touch-pan-x"
+          onPointerDown={(e) => {
+            if (e.target === timelineCanvasRef.current) return;
+            const container = e.currentTarget;
+            const startX = e.clientX;
+            const startScrollLeft = container.scrollLeft;
+            const onPointerMove = (moveEvent: PointerEvent) => {
+              const dx = moveEvent.clientX - startX;
+              container.scrollLeft = startScrollLeft - dx;
+            };
+            const onPointerUp = () => {
+              window.removeEventListener('pointermove', onPointerMove);
+              window.removeEventListener('pointerup', onPointerUp);
+            };
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+          }}
         >
           <canvas
             ref={timelineCanvasRef}
