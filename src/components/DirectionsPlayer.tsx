@@ -1163,13 +1163,29 @@ export function DirectionsPlayer({
 
         {/* Thin monochrome progress bar & optional survival indicator */}
         <div
-          className="mt-2 flex items-center gap-2.5 cursor-pointer select-none group py-0.5"
+          className="mt-2 flex items-center gap-2.5 cursor-pointer select-none group py-1.5 touch-none"
           onPointerDown={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
+            const el = e.currentTarget;
+            el.setPointerCapture(e.pointerId);
+            const rect = el.getBoundingClientRect();
             const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
             const pct = x / rect.width;
             const targetT = pct * (hud.duration || level.duration);
             seekPlayerTo(targetT);
+          }}
+          onPointerMove={(e) => {
+            if (e.buttons === 0 && e.pressure === 0) return;
+            const el = e.currentTarget;
+            const rect = el.getBoundingClientRect();
+            const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+            const pct = x / rect.width;
+            const targetT = pct * (hud.duration || level.duration);
+            seekPlayerTo(targetT);
+          }}
+          onPointerUp={(e) => {
+            try {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            } catch {}
           }}
           title="Click or drag to seek timeline"
         >
