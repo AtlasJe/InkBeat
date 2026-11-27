@@ -1314,8 +1314,11 @@ export function DrawPlayer({
         <div
           className="mt-2 flex items-center gap-2.5 cursor-pointer select-none group py-1.5 touch-none"
           onPointerDown={(e) => {
+            e.stopPropagation();
             const el = e.currentTarget;
-            el.setPointerCapture(e.pointerId);
+            try {
+              el.setPointerCapture(e.pointerId);
+            } catch {}
             const rect = el.getBoundingClientRect();
             const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
             const pct = x / rect.width;
@@ -1323,7 +1326,7 @@ export function DrawPlayer({
             seekPlayerTo(targetT);
           }}
           onPointerMove={(e) => {
-            if (e.buttons === 0 && e.pressure === 0) return;
+            e.stopPropagation();
             const el = e.currentTarget;
             const rect = el.getBoundingClientRect();
             const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
@@ -1332,8 +1335,10 @@ export function DrawPlayer({
             seekPlayerTo(targetT);
           }}
           onPointerUp={(e) => {
+            e.stopPropagation();
+            const el = e.currentTarget;
             try {
-              e.currentTarget.releasePointerCapture(e.pointerId);
+              el.releasePointerCapture(e.pointerId);
             } catch {}
           }}
           title="Click or drag to seek timeline"
