@@ -709,7 +709,7 @@ export function DrawEditor({
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const engine = audioRef.current;
     if (!engine || !engine.isPlaying() || !isRecordingRun) {
-      setStatusNotice('Pulsa "Grabar en tiempo real" para dibujar sincronizado con el audio.');
+      setStatusNotice('Press "Live record" to draw in sync with the audio.');
       window.setTimeout(() => setStatusNotice(null), 2600);
       return;
     }
@@ -803,7 +803,7 @@ export function DrawEditor({
       }
     }
 
-    // Touch "Seleccionar tramo" mode (or Shift key) drags an erase window; otherwise scrub playhead
+    // Touch "Select range" mode (or Shift key) drags an erase window; otherwise scrub playhead
     if (timelineSelectMode || e.shiftKey) {
       timelineDragRef.current = { kind: 'range', startT: t };
       setEraseRange({ start: t, end: t });
@@ -1223,10 +1223,10 @@ export function DrawEditor({
             <div className="mb-2 flex items-center justify-between gap-2 text-xs text-[#525252]">
               <span className="truncate">
                 {isRecordingRun && isPlaying
-                  ? 'Grabando: mantén presionado, pausa o varía la velocidad al ritmo.'
-                  : 'Vista previa. Pulsa "Grabar en vivo" para dibujar en tiempo real.'}
+                  ? 'Recording: hold down, pause, or vary speed to the beat.'
+                  : 'Preview mode. Press "Live record" to draw in real time.'}
               </span>
-              <span className="font-mono tabular-nums shrink-0">1 trazo a la vez</span>
+              <span className="font-mono tabular-nums shrink-0">1 stroke at a time</span>
             </div>
 
             <div className="aspect-square max-h-[56dvh] w-full">
@@ -1245,10 +1245,10 @@ export function DrawEditor({
           <aside className="flex flex-col justify-between border border-[#E5E5E5] bg-[#FFFFFF] p-4">
             <div>
               <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                Borrar partes y redibujar
+                Erase parts & redraw
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-[#525252]">
-                Este modo es estrictamente en tiempo real. Para corregir un tramo, borra el trazo o un rango de tiempo, ubica el cabezal antes del hueco y vuelve a grabarlo encima.
+                This mode is strictly real-time. To fix a section, erase the stroke or a time range, place the playhead before the gap, and record over it.
               </p>
 
               {/* Delete actions */}
@@ -1264,7 +1264,7 @@ export function DrawEditor({
                   }`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  <span>Borrar trazo seleccionado</span>
+                  <span>Delete selected stroke</span>
                 </button>
 
                 <button
@@ -1283,7 +1283,7 @@ export function DrawEditor({
                   }`}
                 >
                   <Scissors className="h-3.5 w-3.5" />
-                  <span>Borrar parte alrededor del cabezal (±1.5s)</span>
+                  <span>Erase around playhead (±1.5s)</span>
                 </button>
 
                 {eraseRange && (
@@ -1294,7 +1294,7 @@ export function DrawEditor({
                   >
                     <Eraser className="h-3.5 w-3.5" />
                     <span>
-                      Borrar selección ({formatTime(Math.min(eraseRange.start, eraseRange.end))} –{' '}
+                      Erase selection ({formatTime(Math.min(eraseRange.start, eraseRange.end))} –{' '}
                       {formatTime(Math.max(eraseRange.start, eraseRange.end))})
                     </span>
                   </button>
@@ -1303,7 +1303,7 @@ export function DrawEditor({
                 {confirmClearAll ? (
                   <div className="flex flex-col gap-2 border border-[#0A0A0A] bg-[#FAFAFA] p-3 text-center">
                     <span className="text-xs font-semibold text-[#0A0A0A]">
-                      ¿Seguro que quieres borrar todos los trazos?
+                      Delete all recorded strokes?
                     </span>
                     <div className="flex items-center justify-center gap-2">
                       <button
@@ -1311,14 +1311,14 @@ export function DrawEditor({
                         onClick={deleteAllStrokes}
                         className="rounded bg-[#0A0A0A] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] whitespace-nowrap cursor-pointer hover:bg-[#262626]"
                       >
-                        Sí, borrar todo
+                        Yes, clear all
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmClearAll(false)}
                         className="rounded border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#525252] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                       >
-                        Cancelar
+                        Cancel
                       </button>
                     </div>
                   </div>
@@ -1334,7 +1334,7 @@ export function DrawEditor({
                     }`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>Borrar todo</span>
+                    <span>Clear all</span>
                   </button>
                 )}
               </div>
@@ -1342,12 +1342,12 @@ export function DrawEditor({
               {/* Recorded strokes list */}
               <div className="mt-5 border-t border-[#F0F0F0] pt-4">
                 <div className="mb-2 flex items-center justify-between text-xs font-medium text-[#525252]">
-                  <span>Trazos grabados</span>
+                  <span>Recorded strokes</span>
                   <span className="font-mono tabular-nums">{strokes.length}</span>
                 </div>
                 {strokes.length === 0 ? (
                   <p className="text-xs text-[#737373]">
-                    Aún no has grabado ningún trazo. Pulsa "Grabar en tiempo real" y dibuja sobre el lienzo.
+                    No strokes recorded yet. Press "Live record" and draw on the canvas.
                   </p>
                 ) : (
                   <div className="max-h-56 divide-y divide-[#F0F0F0] overflow-y-auto border border-[#E5E5E5]">
@@ -1381,9 +1381,9 @@ export function DrawEditor({
                               ? 'text-[#FFFFFF] hover:underline'
                               : 'text-[#525252] hover:text-[#0A0A0A]'
                           }`}
-                          title="Borrar este trazo"
+                          title="Delete this stroke"
                         >
-                          Borrar
+                          Delete
                         </button>
                       </div>
                     ))}
@@ -1393,7 +1393,7 @@ export function DrawEditor({
             </div>
 
             <p className="mt-4 border-t border-[#F0F0F0] pt-3 text-[11px] leading-relaxed text-[#737373]">
-              Consejo: activa «Seleccionar tramo» debajo y desliza el dedo sobre la línea de tiempo para marcar y borrar un rango exacto antes de regrabarlo.
+              Tip: enable "Select range" below and drag across the timeline to mark and erase an exact span before re-recording it.
             </p>
           </aside>
         </div>
@@ -1401,7 +1401,7 @@ export function DrawEditor({
         {/* Waveform + Stroke Blocks Timeline */}
         <section className="border border-[#D4D4D4] bg-[#FFFFFF] p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#525252]">
-            <span>Toca la línea de tiempo para mover el cabezal o seleccionar un trazo</span>
+            <span>Tap or drag the timeline to move the playhead or select a stroke</span>
             <div className="flex items-center gap-2">
               <div className="inline-flex border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                 <button
@@ -1413,7 +1413,7 @@ export function DrawEditor({
                       : 'text-[#525252]'
                   }`}
                 >
-                  Mover cabezal
+                  Move playhead
                 </button>
                 <button
                   type="button"
@@ -1424,7 +1424,7 @@ export function DrawEditor({
                       : 'text-[#525252]'
                   }`}
                 >
-                  Seleccionar tramo
+                  Select range
                 </button>
               </div>
               <span className="font-mono tabular-nums">{formatTime(duration)}</span>
@@ -1462,7 +1462,7 @@ export function DrawEditor({
             setVideoMuted(patch.videoMuted);
             const updated = buildUpdatedLevel(patch);
             await onSave(updated, resolvedVideo);
-            setStatusNotice('Personalización guardada');
+            setStatusNotice('Customization saved');
             window.setTimeout(() => setStatusNotice(null), 2200);
           }}
           onClose={() => setShowCustomizeModal(false)}

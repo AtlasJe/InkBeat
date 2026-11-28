@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Circle,
   ClipboardCopy,
   ClipboardPaste,
@@ -94,6 +96,8 @@ export function DirectionsEditor({
   const audioRef = useRef<AudioEngine | null>(null);
   const timelineCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const timelineScrollRef = useRef<HTMLDivElement | null>(null);
+  const overviewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const overviewDraggingRef = useRef(false);
   const padCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const inkRef = useRef(new InkTrailEngine());
 
@@ -247,6 +251,7 @@ export function DirectionsEditor({
       }
 
       drawTimeline(nowTime);
+      drawOverview(nowTime);
       drawLivePad();
       raf = requestAnimationFrame(renderLoop);
     };
@@ -391,6 +396,83 @@ export function DirectionsEditor({
     ctx.fill();
   };
 
+  const drawOverview = (playheadTime: number) => {
+    const canvas = overviewCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const w = rect.width;
+    const h = rect.height;
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const safeDur = Math.max(1, duration);
+
+    // Base strip
+    ctx.fillStyle = '#F5F5F5';
+    ctx.fillRect(0, 0, w, h);
+
+    // Mini waveform across full song
+    if (peaks.length > 0) {
+      const centerY = h * 0.45;
+      const maxAmp = h * 0.28;
+      ctx.fillStyle = '#D4D4D4';
+      const barW = Math.max(1, w / peaks.length);
+      for (let i = 0; i < peaks.length; i++) {
+        const x = (i / peaks.length) * w;
+        const amp = Math.max(1, peaks[i] * maxAmp);
+        ctx.fillRect(x, centerY - amp, barW, amp * 2);
+      }
+    }
+
+    // Placed note ticks along bottom edge
+    ctx.fillStyle = '#525252';
+    for (const ev of eventsRef.current) {
+      const nx = (ev.time / safeDur) * w;
+      ctx.fillRect(nx - 1, h - 7, 2, 5);
+    }
+
+    // Current visible viewport window
+    const container = timelineScrollRef.current;
+    if (container && duration > 0) {
+      const totalPx = Math.max(800, Math.ceil(duration * pxPerSec) + 120);
+      const visStartFrac = Math.max(0, Math.min(1, container.scrollLeft / totalPx));
+      const visWidthFrac = Math.max(0.03, Math.min(1, container.clientWidth / totalPx));
+      const vx = visStartFrac * w;
+      const vw = Math.min(w - vx, visWidthFrac * w);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(vx, 1, vw, h - 2);
+      ctx.strokeStyle = '#737373';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(vx + 0.5, 1, Math.max(4, vw - 1), h - 2);
+    }
+
+    // Playhead line + tactile grab handle
+    const phX = Math.max(4, Math.min(w - 4, (playheadTime / safeDur) * w));
+    ctx.strokeStyle = '#0A0A0A';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(phX, 0);
+    ctx.lineTo(phX, h);
+    ctx.stroke();
+
+    ctx.fillStyle = '#0A0A0A';
+    ctx.beginPath();
+    ctx.roundRect(phX - 6, h / 2 - 11, 12, 22, 3);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(phX - 1, h / 2 - 5, 2, 10);
+  };
+
   const drawLivePad = () => {
     const canvas = padCanvasRef.current;
     if (!canvas) return;
@@ -458,11 +540,26 @@ export function DirectionsEditor({
     }
   };
 
-  const seekTo = (t: number) => {
+  const seekTo = (t: number, centerViewport = false) => {
     const clamped = Math.max(0, Math.min(duration, t));
     syncMetronomeBeatForTime(clamped);
     setCurrentTime(clamped);
     audioRef.current?.seek(clamped);
+    if (centerViewport) {
+      const container = timelineScrollRef.current;
+      if (container) {
+        container.scrollLeft = Math.max(0, clamped * pxPerSec - container.clientWidth * 0.45);
+      }
+    }
+  };
+
+  const scrubOverviewAtClientX = (clientX: number) => {
+    const canvas = overviewCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    seekTo(pct * duration, true);
   };
 
   const handleTimelinePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -672,7 +769,7 @@ export function DirectionsEditor({
     setEvents([]);
     setSelectedId(null);
     setConfirmClearAll(false);
-    setSaveNotice('Se han borrado todos los gestos');
+    setSaveNotice('All gestures cleared');
     window.setTimeout(() => setSaveNotice(null), 2000);
   };
 
@@ -689,12 +786,12 @@ export function DirectionsEditor({
           direction: ev.direction,
         }))
       );
-      setSaveNotice(`Copiados ${inBar.length} gestos (4 pulsos)`);
+      setSaveNotice(`Copied ${inBar.length} gestures (4 beats)`);
     } else if (selectedEvent) {
       setCopiedPattern([{ offset: 0, direction: selectedEvent.direction }]);
-      setSaveNotice('Copiado el gesto seleccionado');
+      setSaveNotice('Copied selected gesture');
     } else {
-      setSaveNotice('No hay gestos en estos 4 pulsos');
+      setSaveNotice('No gestures in these 4 beats');
     }
     window.setTimeout(() => setSaveNotice(null), 2200);
   };
@@ -711,7 +808,7 @@ export function DirectionsEditor({
     pushHistorySnapshot(events);
     setEvents((prev) => [...prev, ...added].sort((a, b) => a.time - b.time));
     setSelectedId(added[added.length - 1].id);
-    setSaveNotice(`Pegados ${added.length} ${added.length === 1 ? 'gesto' : 'gestos'}`);
+    setSaveNotice(`Pasted ${added.length} ${added.length === 1 ? 'gesture' : 'gestures'}`);
     window.setTimeout(() => setSaveNotice(null), 2200);
   };
 
@@ -847,7 +944,7 @@ export function DirectionsEditor({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => seekTo(0)}
+              onClick={() => seekTo(0, true)}
               className="inline-flex h-10 w-10 items-center justify-center border border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer hover:bg-[#F5F5F5] sm:h-9 sm:w-9"
               title="Return to start"
             >
@@ -993,39 +1090,122 @@ export function DirectionsEditor({
           </div>
         </div>
 
-        {/* Scrollable Waveform + Event Timeline */}
-        <div
-          ref={timelineScrollRef}
-          className="w-full overflow-x-auto border border-[#D4D4D4] bg-[#FFFFFF] touch-pan-x"
-          onPointerDown={(e) => {
-            if (e.target === timelineCanvasRef.current) return;
-            const container = e.currentTarget;
-            const startX = e.clientX;
-            const startScrollLeft = container.scrollLeft;
-            const onPointerMove = (moveEvent: PointerEvent) => {
-              const dx = moveEvent.clientX - startX;
-              container.scrollLeft = startScrollLeft - dx;
-            };
-            const onPointerUp = () => {
-              window.removeEventListener('pointermove', onPointerMove);
-              window.removeEventListener('pointerup', onPointerUp);
-            };
-            window.addEventListener('pointermove', onPointerMove);
-            window.addEventListener('pointerup', onPointerUp);
-          }}
-        >
-          <canvas
-            ref={timelineCanvasRef}
-            onPointerDown={handleTimelinePointerDown}
-            onPointerMove={handleTimelinePointerMove}
-            onPointerUp={handleTimelinePointerUp}
-            className="ink-canvas block cursor-crosshair"
-          />
+        {/* Scrollable Waveform + Event Timeline + Tactile Full-Song Navigator Bar */}
+        <div className="w-full border border-[#D4D4D4] bg-[#FFFFFF]">
+          <div
+            ref={timelineScrollRef}
+            className="w-full overflow-x-auto no-scrollbar"
+          >
+            <canvas
+              ref={timelineCanvasRef}
+              onPointerDown={handleTimelinePointerDown}
+              onPointerMove={handleTimelinePointerMove}
+              onPointerUp={handleTimelinePointerUp}
+              className="ink-canvas block cursor-crosshair"
+            />
+          </div>
+
+          {/* Dedicated mobile/tablet full-song timeline bar replacing native scrollbar */}
+          <div className="flex items-center border-t border-[#D4D4D4] bg-[#FAFAFA]">
+            <button
+              type="button"
+              onClick={() => seekTo(currentTime - 5, true)}
+              aria-label="Back 5 seconds"
+              title="Back 5 seconds"
+              className="flex h-11 w-11 shrink-0 items-center justify-center border-r border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer active:bg-[#E5E5E5] hover:bg-[#F5F5F5]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div className="relative h-11 flex-1 touch-none select-none">
+              <canvas
+                ref={overviewCanvasRef}
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  overviewDraggingRef.current = true;
+                  try {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  } catch {}
+                  scrubOverviewAtClientX(e.clientX);
+                }}
+                onPointerMove={(e) => {
+                  if (!overviewDraggingRef.current) return;
+                  e.stopPropagation();
+                  scrubOverviewAtClientX(e.clientX);
+                }}
+                onPointerUp={(e) => {
+                  overviewDraggingRef.current = false;
+                  try {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                  } catch {}
+                }}
+                onPointerCancel={() => {
+                  overviewDraggingRef.current = false;
+                }}
+                className="ink-canvas block h-full w-full cursor-pointer"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => seekTo(currentTime + 5, true)}
+              aria-label="Forward 5 seconds"
+              title="Forward 5 seconds"
+              className="flex h-11 w-11 shrink-0 items-center justify-center border-l border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] cursor-pointer active:bg-[#E5E5E5] hover:bg-[#F5F5F5]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Bottom Composer Grid: 8-Direction Compass | Live Ink Pad | Selected Note Inspector */}
+        {/* Bottom Composer Grid: Live Ink Pad (Left) | 8-Direction Compass (Right) | Selected Note Inspector */}
         <div className="grid gap-4 md:grid-cols-2">
-          {/* Left: 8-Direction Builder */}
+          {/* Left (always first, expands full-width & taller when live recording): Live Swipe Pad */}
+          <section
+            className={`flex flex-col border bg-[#FFFFFF] p-4 transition-all ${
+              liveRecordMode
+                ? 'border-[#0A0A0A] md:col-span-2'
+                : 'border-[#E5E5E5]'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
+              <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
+                Live recording pad
+              </h2>
+              <button
+                type="button"
+                onClick={() => setLiveRecordMode((v) => !v)}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  liveRecordMode
+                    ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
+                    : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F5F5F5]'
+                }`}
+              >
+                <Circle className={`h-2.5 w-2.5 ${liveRecordMode ? 'fill-white' : ''}`} />
+                <span>{liveRecordMode ? 'Recording on playback' : 'Arm live record'}</span>
+              </button>
+            </div>
+
+            <div className="mt-3 flex-1">
+              <canvas
+                ref={padCanvasRef}
+                onPointerDown={handlePadPointerDown}
+                onPointerMove={handlePadPointerMove}
+                onPointerUp={handlePadPointerUp}
+                onPointerCancel={handlePadPointerUp}
+                className={`ink-canvas w-full border border-[#E5E5E5] transition-all ${
+                  liveRecordMode ? 'h-80 sm:h-96' : 'h-52'
+                }`}
+              />
+            </div>
+            <p className="mt-2 text-xs text-[#525252]">
+              {liveRecordMode
+                ? 'Play audio and swipe inside the pad with touch or stylus to record gestures in time.'
+                : 'Arm recording and press Play to capture gestures live.'}
+            </p>
+          </section>
+
+          {/* Right (or below when pad expanded): 8-Direction Builder */}
           <section className="border border-[#E5E5E5] bg-[#FFFFFF] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
               <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
@@ -1069,43 +1249,6 @@ export function DirectionsEditor({
                 Tap a direction to add an arrow at the playhead or drag timeline markers with touch.
               </p>
             </div>
-          </section>
-
-          {/* Center: Live Swipe Pad */}
-          <section className="flex flex-col border border-[#E5E5E5] bg-[#FFFFFF] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F0F0] pb-3">
-              <h2 className="font-display text-sm font-semibold text-[#0A0A0A]">
-                Live recording pad
-              </h2>
-              <button
-                type="button"
-                onClick={() => setLiveRecordMode((v) => !v)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  liveRecordMode
-                    ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
-                    : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#0A0A0A] hover:bg-[#F5F5F5]'
-                }`}
-              >
-                <Circle className={`h-2.5 w-2.5 ${liveRecordMode ? 'fill-white' : ''}`} />
-                <span>{liveRecordMode ? 'Recording on playback' : 'Arm live record'}</span>
-              </button>
-            </div>
-
-            <div className="mt-3 flex-1">
-              <canvas
-                ref={padCanvasRef}
-                onPointerDown={handlePadPointerDown}
-                onPointerMove={handlePadPointerMove}
-                onPointerUp={handlePadPointerUp}
-                onPointerCancel={handlePadPointerUp}
-                className="ink-canvas h-52 w-full border border-[#E5E5E5]"
-              />
-            </div>
-            <p className="mt-2 text-xs text-[#525252]">
-              {liveRecordMode
-                ? 'Play audio and swipe inside the box with touch or stylus to record gestures in time.'
-                : 'Arm recording and press Play to capture gestures live.'}
-            </p>
           </section>
 
           {/* Right: Selected Event Inspector */}
@@ -1263,7 +1406,7 @@ export function DirectionsEditor({
             setVideoMuted(patch.videoMuted);
             const updated = buildUpdatedLevel(patch);
             await onSave(updated, resolvedVideo);
-            setSaveNotice('Personalización guardada');
+            setSaveNotice('Customization saved');
             window.setTimeout(() => setSaveNotice(null), 2200);
           }}
           onClose={() => setShowCustomizeModal(false)}

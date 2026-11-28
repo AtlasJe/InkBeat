@@ -157,7 +157,7 @@ export async function updateLevelScore(
     };
 
     tx.oncomplete = () => resolve(updated);
-    tx.onerror = () => reject(tx.error ?? new Error('Error al actualizar puntuación'));
+    tx.onerror = () => reject(tx.error ?? new Error('Failed to update score'));
   });
 }
 
@@ -171,7 +171,7 @@ export async function duplicateLevel(levelId: string): Promise<LevelRecord | nul
   const clonedLevel: LevelRecord = {
     ...structuredClone(existing.level),
     id: newId,
-    title: `${existing.level.title} (Copia)`,
+    title: `${existing.level.title} (Copy)`,
     bestScore: 0,
     bestAccuracy: 0,
     bestCombo: 0,

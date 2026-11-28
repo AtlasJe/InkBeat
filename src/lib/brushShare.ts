@@ -147,11 +147,11 @@ export function decodeBrushAny(raw: string): { name?: string; config: PenConfig 
 }
 
 export function downloadProprietaryBrushFile(cfg: PenConfig, name: string): void {
-  const cleanName = name.trim() || 'Pincel InkBeat';
+  const cleanName = name.trim() || 'InkBeat Brush';
   const slug = cleanName
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-|-$/g, '') || 'pincel';
+    .replace(/^-|-$/g, '') || 'brush';
 
   // JSON hidden inside custom SumiBeat proprietary file extension (.sumibrush)
   const payload = {
@@ -189,12 +189,12 @@ export function downloadProprietaryBrushPackFile(
   brushes: CustomPenPreset[],
   active?: { name: string; config: PenConfig }
 ): void {
-  const cleanName = meta.name.trim() || 'Mi Colección Sumi';
+  const cleanName = meta.name.trim() || 'My Sumi Collection';
   const slug =
     cleanName
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, '-')
-      .replace(/^-|-$/g, '') || 'mis-pinceles';
+      .replace(/^-|-$/g, '') || 'my-brushes';
 
   const payload = {
     magic: 'SUMIBEAT_BRUSH_PACK_V1',
@@ -242,7 +242,7 @@ export async function downloadBrushQRCardPng(
   cfg: PenConfig,
   name: string
 ): Promise<void> {
-  const cleanName = name.trim() || 'Pincel InkBeat';
+  const cleanName = name.trim() || 'InkBeat Brush';
   const payload = encodeBrushCompact(cfg, cleanName);
 
   const cardW = 620;
@@ -294,7 +294,7 @@ export async function downloadBrushQRCardPng(
 
   ctx.fillStyle = '#525252';
   ctx.font = '700 11px "JetBrains Mono", monospace';
-  ctx.fillText('INKBEAT · TARJETA DE PINCEL', leftX + 24, 48);
+  ctx.fillText('INKBEAT · BRUSH CARD', leftX + 24, 48);
 
   // Color dot + Brush Title
   const colorHex = getPrimaryColorHex(cfg);

@@ -8,6 +8,7 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  Move,
   PenTool,
   Play,
   Plus,
@@ -263,6 +264,29 @@ export function LibraryView({
                 />
                 <span className={modifiers.hapticsEnabled ? 'text-[#0A0A0A]' : 'text-[#525252]'}>
                   {modifiers.hapticsEnabled ? 'Haptics: On' : 'Haptics: Off'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeModifiers({
+                    ...modifiers,
+                    drawFreePosition: !modifiers.drawFreePosition,
+                  })
+                }
+                title="Easier Draw Mode: start drawing anywhere while matching the visible shape"
+                className={`col-span-2 inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium cursor-pointer transition-colors ${
+                  modifiers.drawFreePosition
+                    ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
+                    : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#525252]'
+                }`}
+              >
+                <Move className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {modifiers.drawFreePosition
+                    ? 'Draw anywhere (Match shape): On'
+                    : 'Draw anywhere (Match shape): Off'}
                 </span>
               </button>
 

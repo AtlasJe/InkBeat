@@ -917,6 +917,7 @@ export function normalizePenConfig(partial?: Partial<PenConfig> | null): PenConf
 export interface PlayModifiers {
   inkTrailMode: InkTrailMode;
   corridorWidthScale: CorridorWidthScale;
+  drawFreePosition: boolean;
   sfxEnabled: boolean;
   assistsEnabled: boolean;
   autoPlay: boolean;

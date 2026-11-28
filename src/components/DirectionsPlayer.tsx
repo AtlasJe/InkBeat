@@ -72,22 +72,22 @@ const MISS_AFTER = 0.25;
 const SPEED_MODS: PlaybackRateOption[] = [0.75, 1, 1.25];
 
 const SURVIVAL_OPTS: Array<{ id: SurvivalMode; label: string }> = [
-  { id: 'off', label: 'Sin límite' },
-  { id: 'life', label: 'Vida' },
-  { id: 'sudden-death', label: 'Muerte súbita' },
+  { id: 'off', label: 'Unlimited' },
+  { id: 'life', label: 'Life' },
+  { id: 'sudden-death', label: 'Sudden Death' },
 ];
 
 const PEN_STYLE_OPTS: Array<{ id: PenStyle; label: string }> = [
-  { id: 'sumi', label: 'Pincel' },
-  { id: 'caligrafia', label: 'Pluma' },
-  { id: 'fineliner', label: 'Estilógrafo' },
-  { id: 'carboncillo', label: 'Carboncillo' },
+  { id: 'sumi', label: 'Brush' },
+  { id: 'caligrafia', label: 'Quill' },
+  { id: 'fineliner', label: 'Fineliner' },
+  { id: 'carboncillo', label: 'Charcoal' },
 ];
 
 const PEN_SIZE_OPTS: Array<{ id: PenSize; label: string }> = [
-  { id: 'fino', label: 'Fino' },
-  { id: 'medio', label: 'Medio' },
-  { id: 'grueso', label: 'Grueso' },
+  { id: 'fino', label: 'Fine' },
+  { id: 'medio', label: 'Medium' },
+  { id: 'grueso', label: 'Thick' },
 ];
 
 export function DirectionsPlayer({
@@ -529,7 +529,7 @@ export function DirectionsPlayer({
                 lastStep: -1,
               });
               inkRef.current.startStroke(cx, cy, 0.72, nowMs);
-              registerOutcome(ev.id, 'perfect', 'Perfecto', 'Auto', { x: rimX, y: rimY });
+              registerOutcome(ev.id, 'perfect', 'Perfect', 'Auto', { x: rimX, y: rimY });
             }
           }
 
@@ -561,7 +561,7 @@ export function DirectionsPlayer({
             if (effectiveT > ev.time + MISS_AFTER) {
               const dir = DIRECTIONS[ev.direction];
               const { cx, cy, compassR } = arenaGeometryRef.current;
-              registerOutcome(ev.id, 'miss', 'Fallo', 'Tiempo agotado', {
+              registerOutcome(ev.id, 'miss', 'Miss', 'Too late', {
                 x: cx + dir.dx * compassR * 0.7,
                 y: cy + dir.dy * compassR * 0.7,
               });
@@ -784,7 +784,7 @@ export function DirectionsPlayer({
       ctx.font = '600 12px "DM Sans", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(
-        `Después: Desliza ${nextDir.symbol} ${nextDir.short}`,
+        `Next: Swipe ${nextDir.symbol} ${nextDir.short}`,
         cx,
         Math.max(20, cy - compassR - 44)
       );
@@ -924,7 +924,7 @@ export function DirectionsPlayer({
         ctx.font = '700 14px "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(
-          `Desliza · ${dir.symbol} ${dir.name}${stackTotal > 1 ? ` (×${stackTotal})` : ''}`,
+          `Swipe · ${dir.symbol} ${dir.name}${stackTotal > 1 ? ` (×${stackTotal})` : ''}`,
           cx,
           Math.min(h - 18, cy + compassR + 50)
         );
@@ -1065,17 +1065,17 @@ export function DirectionsPlayer({
 
     if (angleErr <= 0.58 || swipeDir === candidate.direction) {
       const timingBias =
-        signedDelta < -0.032 ? 'Temprano' : signedDelta > 0.032 ? 'Tardío' : undefined;
-      if (timingBias === 'Temprano') st.earlyCount += 1;
-      else if (timingBias === 'Tardío') st.lateCount += 1;
+        signedDelta < -0.032 ? 'Early' : signedDelta > 0.032 ? 'Late' : undefined;
+      if (timingBias === 'Early') st.earlyCount += 1;
+      else if (timingBias === 'Late') st.lateCount += 1;
 
       if (timeErr <= HIT_PERFECT) {
-        registerOutcome(candidate.id, 'perfect', 'Perfecto', undefined, { x, y });
+        registerOutcome(candidate.id, 'perfect', 'Perfect', undefined, { x, y });
       } else {
-        registerOutcome(candidate.id, 'good', 'Bien', timingBias, { x, y });
+        registerOutcome(candidate.id, 'good', 'Good', timingBias, { x, y });
       }
     } else {
-      registerOutcome(candidate.id, 'miss', 'Fallo', `Dirección ${targetDir.symbol}`, { x, y });
+      registerOutcome(candidate.id, 'miss', 'Miss', `Direction ${targetDir.symbol}`, { x, y });
     }
   };
 
@@ -1147,7 +1147,7 @@ export function DirectionsPlayer({
 
           <div className="flex items-center gap-3 sm:gap-5 font-mono text-xs sm:text-sm tabular-nums">
             <div>
-              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Puntos</span>
+              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Score</span>
               <strong className="text-[#0A0A0A]">{hud.score}</strong>
             </div>
             <div>
@@ -1155,7 +1155,7 @@ export function DirectionsPlayer({
               <strong className="text-[#0A0A0A]">{hud.combo}x</strong>
             </div>
             <div>
-              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Precisión</span>
+              <span className="hidden sm:inline mr-1.5 text-xs font-sans text-[#525252]">Accuracy</span>
               <strong className="text-[#0A0A0A]">{hud.accuracy}%</strong>
             </div>
           </div>
@@ -1215,7 +1215,7 @@ export function DirectionsPlayer({
           )}
           {modifiers.survivalMode === 'sudden-death' && !modifiers.autoPlay && (
             <span className="border border-[#0A0A0A] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0A0A0A]">
-              Muerte súbita
+              Sudden Death
             </span>
           )}
           <span className="font-mono text-[11px] tabular-nums text-[#525252]">
@@ -1257,7 +1257,7 @@ export function DirectionsPlayer({
           <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#F7F7F7]/85 p-4">
             <div className="sumi-sheet border border-[#0A0A0A] bg-[#FFFFFF] px-10 py-8 text-center">
               <div className="text-xs font-medium uppercase tracking-wider text-[#525252]">
-                Reanudando
+                Resuming
               </div>
               <div className="mt-2 font-mono text-6xl font-bold tabular-nums text-[#0A0A0A]">
                 {resumeCountdown}
@@ -1267,7 +1267,7 @@ export function DirectionsPlayer({
                 onClick={finishResumeCountdown}
                 className="mt-5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#525252] cursor-pointer hover:text-[#0A0A0A]"
               >
-                Saltar
+                Skip
               </button>
             </div>
           </div>
@@ -1287,19 +1287,19 @@ export function DirectionsPlayer({
                 </div>
               )}
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0A0A0A]">
-                {isPaused ? 'Pausa' : level.title}
+                {isPaused ? 'Pause' : level.title}
               </h2>
               {!isPaused && (
                 <p className="mt-1 text-xs font-medium text-[#525252]">
                   {getDifficultyLabel(level.difficulty)}
-                  {level.author ? ` · por ${level.author}` : ''}
-                  {videoUrl ? ' · Con video de fondo' : ''}
+                  {level.author ? ` · by ${level.author}` : ''}
+                  {videoUrl ? ' · With background video' : ''}
                 </p>
               )}
               <p className="mt-2 text-xs sm:text-sm text-[#525252]">
                 {isPaused
-                  ? 'Ajusta velocidad, offset, ayudas o rastro antes de continuar.'
-                  : 'Modo 8 Direcciones. Desliza hacia cada dirección indicada al ritmo de la música.'}
+                  ? 'Adjust speed, offset, assists, or ink trail before continuing.'
+                  : '8-Directions Mode. Swipe toward each indicated direction to the beat.'}
               </p>
 
               {/* Assists, Auto & Haptics Controls */}
@@ -1320,7 +1320,7 @@ export function DirectionsPlayer({
                   ) : (
                     <EyeOff className="h-3.5 w-3.5" />
                   )}
-                  <span>{modifiers.assistsEnabled ? 'Ayudas: Sí' : 'Ayudas: No'}</span>
+                  <span>{modifiers.assistsEnabled ? 'Assists: Yes' : 'Assists: No'}</span>
                 </button>
 
                 <button
@@ -1335,7 +1335,7 @@ export function DirectionsPlayer({
                   }`}
                 >
                   <Bot className="h-3.5 w-3.5" />
-                  <span>{modifiers.autoPlay ? 'Modo Auto: Sí' : 'Modo Auto: No'}</span>
+                  <span>{modifiers.autoPlay ? 'Auto Mode: Yes' : 'Auto Mode: No'}</span>
                 </button>
 
                 <button
@@ -1346,14 +1346,14 @@ export function DirectionsPlayer({
                   className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                 >
                   <Smartphone className="h-3.5 w-3.5" />
-                  <span>{modifiers.hapticsEnabled ? 'Vibración móvil: Sí' : 'Vibración móvil: No'}</span>
+                  <span>{modifiers.hapticsEnabled ? 'Haptics: Yes' : 'Haptics: No'}</span>
                 </button>
               </div>
 
               {/* Speed & Offset Controls */}
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div>
-                  <span className="block text-xs font-semibold text-[#0A0A0A]">Velocidad</span>
+                  <span className="block text-xs font-semibold text-[#0A0A0A]">Speed</span>
                   <div className="mt-1.5 inline-flex border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                     {SPEED_MODS.map((r) => (
                       <button
@@ -1373,7 +1373,7 @@ export function DirectionsPlayer({
                 </div>
 
                 <div>
-                  <span className="block text-xs font-semibold text-[#0A0A0A]">Offset audio</span>
+                  <span className="block text-xs font-semibold text-[#0A0A0A]">Audio Offset</span>
                   <div className="mt-1.5 inline-flex items-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                     <button
                       type="button"
@@ -1412,7 +1412,7 @@ export function DirectionsPlayer({
               <div className="mt-4 space-y-3 border-t border-[#F0F0F0] pt-4">
                 <div>
                   <span className="block text-xs font-semibold text-[#0A0A0A]">
-                    Desafío (opcional)
+                    Challenge (optional)
                   </span>
                   <div className="mt-1.5 inline-flex flex-wrap justify-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                     {SURVIVAL_OPTS.map((opt) => (
@@ -1434,14 +1434,14 @@ export function DirectionsPlayer({
 
                 <div>
                   <div className="flex items-center justify-center gap-2">
-                    <span className="text-xs font-semibold text-[#0A0A0A]">Lápiz</span>
+                    <span className="text-xs font-semibold text-[#0A0A0A]">Pen</span>
                     <button
                       type="button"
                       onClick={() => setShowPenModal(true)}
                       className="inline-flex items-center gap-1 rounded border border-[#0A0A0A] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#0A0A0A] hover:text-[#FFFFFF]"
                     >
                       <PenTool className="h-3 w-3" />
-                      <span>Estudio avanzado</span>
+                      <span>Advanced Studio</span>
                     </button>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
@@ -1540,7 +1540,7 @@ export function DirectionsPlayer({
                       );
                     })}
                     <label
-                      title="Color personalizado"
+                      title="Custom color"
                       className="inline-flex h-5 cursor-pointer items-center gap-1 rounded-full border border-[#D4D4D4] bg-[#FFFFFF] px-1.5 text-[10px] font-medium text-[#0A0A0A]"
                     >
                       <input
@@ -1558,12 +1558,12 @@ export function DirectionsPlayer({
                         }
                         className="h-3.5 w-3.5 cursor-pointer border-0 bg-transparent p-0"
                       />
-                      <span>Otro</span>
+                      <span>Other</span>
                     </label>
                   </div>
                   <div className="mt-3 border-t border-[#F0F0F0] pt-3">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[11px] font-medium text-[#0A0A0A]">Estabilizador de trazo</span>
+                      <span className="text-[11px] font-medium text-[#0A0A0A]">Stroke Stabilizer</span>
                       <span className="font-mono text-[11px] text-[#525252]">{modifiers.penConfig.stabilizer} / 10</span>
                     </div>
                     <input
@@ -1590,14 +1590,14 @@ export function DirectionsPlayer({
               {/* Ink Trail Selector */}
               <div className="mt-4">
                 <span className="block text-xs font-semibold text-[#0A0A0A]">
-                  Rastro de tinta
+                  Ink Trail
                 </span>
                 <div className="mt-2 inline-flex flex-wrap justify-center border border-[#D4D4D4] bg-[#FAFAFA] p-0.5">
                   {(
                     [
-                      { id: 'fast-fade', label: 'Tinta rápida' },
-                      { id: 'persistent', label: 'Tinta fija' },
-                      { id: 'off', label: 'Sin tinta' },
+                      { id: 'fast-fade', label: 'Fast Ink' },
+                      { id: 'persistent', label: 'Persistent Ink' },
+                      { id: 'off', label: 'No Ink' },
                     ] as const
                   ).map((opt) => (
                     <button
@@ -1626,7 +1626,7 @@ export function DirectionsPlayer({
                   className="inline-flex items-center gap-2 rounded-md bg-[#0A0A0A] px-5 py-2.5 text-sm font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#262626]"
                 >
                   <Play className="h-4 w-4" />
-                  <span>{!isReady ? 'Cargando audio...' : isPaused ? 'Continuar' : 'Comenzar'}</span>
+                  <span>{!isReady ? 'Loading audio...' : isPaused ? 'Continue' : 'Start'}</span>
                 </button>
                 {isPaused && (
                   <button
@@ -1635,7 +1635,7 @@ export function DirectionsPlayer({
                     className="inline-flex items-center gap-2 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    <span>Reiniciar</span>
+                    <span>Restart</span>
                   </button>
                 )}
               </div>

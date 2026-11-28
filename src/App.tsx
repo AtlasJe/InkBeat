@@ -57,6 +57,7 @@ function loadInitialModifiers(): PlayModifiers {
       return {
         inkTrailMode: parsed.inkTrailMode ?? 'fast-fade',
         corridorWidthScale: parsed.corridorWidthScale ?? 1.0,
+        drawFreePosition: parsed.drawFreePosition ?? false,
         sfxEnabled: parsed.sfxEnabled ?? true,
         assistsEnabled: parsed.assistsEnabled ?? true,
         autoPlay: parsed.autoPlay ?? false,
@@ -73,6 +74,7 @@ function loadInitialModifiers(): PlayModifiers {
   return {
     inkTrailMode: 'fast-fade',
     corridorWidthScale: 1.0,
+    drawFreePosition: false,
     sfxEnabled: true,
     assistsEnabled: true,
     autoPlay: false,

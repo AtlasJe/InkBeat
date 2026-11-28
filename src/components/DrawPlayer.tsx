@@ -4,6 +4,7 @@ import {
   Bot,
   Eye,
   EyeOff,
+  Move,
   Pause,
   PenTool,
   Play,
@@ -68,22 +69,22 @@ const WIDTH_MODS: Array<{ value: CorridorWidthScale; label: string }> = [
 const SPEED_MODS: PlaybackRateOption[] = [0.75, 1, 1.25];
 
 const SURVIVAL_OPTS: Array<{ id: SurvivalMode; label: string }> = [
-  { id: 'off', label: 'Sin límite' },
-  { id: 'life', label: 'Vida' },
-  { id: 'sudden-death', label: 'Muerte súbita' },
+  { id: 'off', label: 'Unlimited' },
+  { id: 'life', label: 'Life' },
+  { id: 'sudden-death', label: 'Sudden Death' },
 ];
 
 const PEN_STYLE_OPTS: Array<{ id: PenStyle; label: string }> = [
-  { id: 'sumi', label: 'Pincel' },
-  { id: 'caligrafia', label: 'Pluma' },
-  { id: 'fineliner', label: 'Estilógrafo' },
-  { id: 'carboncillo', label: 'Carboncillo' },
+  { id: 'sumi', label: 'Brush' },
+  { id: 'caligrafia', label: 'Quill' },
+  { id: 'fineliner', label: 'Fineliner' },
+  { id: 'carboncillo', label: 'Charcoal' },
 ];
 
 const PEN_SIZE_OPTS: Array<{ id: PenSize; label: string }> = [
-  { id: 'fino', label: 'Fino' },
-  { id: 'medio', label: 'Medio' },
-  { id: 'grueso', label: 'Grueso' },
+  { id: 'fino', label: 'Fine' },
+  { id: 'medio', label: 'Medium' },
+  { id: 'grueso', label: 'Thick' },
 ];
 
 export function DrawPlayer({
@@ -172,6 +173,7 @@ export function DrawPlayer({
     playerProgress: 0,
     inCorridorSamples: 0,
     totalSamples: 0,
+    freeAnchorOffset: null as { strokeId: string; dx: number; dy: number } | null,
     isPointerDown: false,
     score: 0,
     combo: 0,
@@ -285,6 +287,7 @@ export function DrawPlayer({
     st.resolvedIds.add(strokeId);
     st.activeId = null;
     st.autoStrokeId = null;
+    st.freeAnchorOffset = null;
     st.playerProgress = 0;
     st.inCorridorSamples = 0;
     st.totalSamples = 0;
@@ -421,7 +424,7 @@ export function DrawPlayer({
               inkRef.current.endStroke();
               const lastPt =
                 activeAuto.stroke.points[activeAuto.stroke.points.length - 1];
-              registerOutcome(activeAuto.stroke.id, 'perfect', 'Perfecto', 'Auto', {
+              registerOutcome(activeAuto.stroke.id, 'perfect', 'Perfect', 'Auto', {
                 x: lastPt.x,
                 y: lastPt.y,
               });
@@ -438,9 +441,9 @@ export function DrawPlayer({
               const lastPt = item.stroke.points[item.stroke.points.length - 1];
               if (st.activeId === item.stroke.id && st.playerProgress >= 0.72) {
                 st.lateCount += 1;
-                registerOutcome(item.stroke.id, 'good', 'Bien', 'Completado justo', lastPt);
+                registerOutcome(item.stroke.id, 'good', 'Good', 'Just in time', lastPt);
               } else {
-                registerOutcome(item.stroke.id, 'miss', 'Fallo', 'Atrasado', lastPt);
+                registerOutcome(item.stroke.id, 'miss', 'Miss', 'Late', lastPt);
               }
             }
           }
@@ -456,6 +459,7 @@ export function DrawPlayer({
           if (currentItem) {
             if (st.activeId !== currentItem.stroke.id) {
               st.activeId = currentItem.stroke.id;
+              st.freeAnchorOffset = null;
               st.playerProgress = 0;
               st.inCorridorSamples = 0;
               st.totalSamples = 0;
@@ -659,7 +663,7 @@ export function DrawPlayer({
         ctx.font = '600 12px "DM Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(
-          `Siguiente trazo en ${waitSec.toFixed(1)}s`,
+          `Next stroke in ${waitSec.toFixed(1)}s`,
           sx,
           Math.max(box.y + 18, sy - 22)
         );
@@ -727,7 +731,11 @@ export function DrawPlayer({
         ctx.fillStyle = '#0A0A0A';
         ctx.font = '700 12px "DM Sans", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Prepárate aquí', sx, Math.max(box.y + 18, sy - 24));
+        ctx.fillText(
+          modifiersRef.current.drawFreePosition ? 'Draw shape anywhere' : 'Get ready here',
+          sx,
+          Math.max(box.y + 18, sy - 24)
+        );
       }
       ctx.restore();
     }
@@ -898,15 +906,49 @@ export function DrawPlayer({
       ctx.fill();
       ctx.stroke();
 
+      // Draw Anywhere mode: faint shifted ghost guide anchored under player's stroke start
+      if (
+        modifiersRef.current.drawFreePosition &&
+        st.isPointerDown &&
+        st.freeAnchorOffset?.strokeId === stroke.id &&
+        Math.hypot(st.freeAnchorOffset.dx, st.freeAnchorOffset.dy) > 0.015
+      ) {
+        const { dx: offDx, dy: offDy } = st.freeAnchorOffset;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(10, 10, 10, 0.24)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const px = box.x + (p.x + offDx) * box.size;
+          const py = box.y + (p.y + offDy) * box.size;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const ghostPaceX = box.x + (paceState.x + offDx) * box.size;
+        const ghostPaceY = box.y + (paceState.y + offDy) * box.size;
+        ctx.strokeStyle = 'rgba(10, 10, 10, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ghostPaceX, ghostPaceY, 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Assist: Clear top status cue
       if (assistsOn && !modifiersRef.current.autoPlay) {
         let statusLabel = '';
         if (mustAccelerate) {
-          statusLabel = '¡Acelera!';
+          statusLabel = 'Speed up!';
         } else if (paceState.isWaiting) {
-          statusLabel = 'Mantén y espera...';
+          statusLabel = 'Hold & wait...';
         } else if (st.playerProgress < 0.03) {
-          statusLabel = '¡Toca y sigue el trazo!';
+          statusLabel = modifiersRef.current.drawFreePosition
+            ? 'Draw shape anywhere!'
+            : 'Touch & follow the stroke!';
         }
 
         if (statusLabel) {
@@ -989,7 +1031,31 @@ export function DrawPlayer({
     const ny = (clientY - rect.top - box.y) / box.size;
 
     const { stroke, metrics } = activeItem;
-    const proj = projectOntoPolyline(nx, ny, stroke.points, metrics, st.playerProgress);
+    let anchorDx = 0;
+    let anchorDy = 0;
+    if (modifiersRef.current.drawFreePosition) {
+      if (!st.freeAnchorOffset || st.freeAnchorOffset.strokeId !== stroke.id) {
+        const refPt =
+          st.playerProgress <= 0.06
+            ? stroke.points[0]
+            : getPointAtProgress(stroke.points, metrics, st.playerProgress);
+        st.freeAnchorOffset = {
+          strokeId: stroke.id,
+          dx: nx - refPt.x,
+          dy: ny - refPt.y,
+        };
+      }
+      anchorDx = st.freeAnchorOffset.dx;
+      anchorDy = st.freeAnchorOffset.dy;
+    }
+
+    const proj = projectOntoPolyline(
+      nx - anchorDx,
+      ny - anchorDy,
+      stroke.points,
+      metrics,
+      st.playerProgress
+    );
     const corridorLimit = stroke.baseWidth * modifiersRef.current.corridorWidthScale * 1.18;
 
     st.totalSamples += 1;
@@ -1008,12 +1074,13 @@ export function DrawPlayer({
 
       const onTime = effectiveT <= stroke.endTime + 0.22;
       const endPt = stroke.points[stroke.points.length - 1];
+      const fxPt = { x: endPt.x + anchorDx, y: endPt.y + anchorDy };
       if (onTime && coverage >= 0.7) {
-        registerOutcome(stroke.id, 'perfect', 'Perfecto', undefined, endPt);
+        registerOutcome(stroke.id, 'perfect', 'Perfect', undefined, fxPt);
       } else {
         const biasSubtext =
-          signedDelta < -0.09 ? 'Un poco adelantado' : signedDelta > 0.09 ? 'Justo a tiempo' : undefined;
-        registerOutcome(stroke.id, 'good', 'Bien', biasSubtext, endPt);
+          signedDelta < -0.09 ? 'Slightly early' : signedDelta > 0.09 ? 'Just in time' : undefined;
+        registerOutcome(stroke.id, 'good', 'Good', biasSubtext, fxPt);
       }
     }
   };
@@ -1021,7 +1088,8 @@ export function DrawPlayer({
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (modifiersRef.current.autoPlay) return;
     const canvas = canvasRef.current;
-    if (!canvas || !audioRef.current?.isPlaying()) return;
+    const engine = audioRef.current;
+    if (!canvas || !engine?.isPlaying()) return;
     canvas.setPointerCapture(e.pointerId);
 
     const rect = canvas.getBoundingClientRect();
@@ -1029,7 +1097,34 @@ export function DrawPlayer({
     const y = e.clientY - rect.top;
     pointerPosRef.current = { x, y, visible: true };
     inkRef.current.startStroke(x, y, e.pressure || 0.5);
-    gameStateRef.current.isPointerDown = true;
+
+    const st = gameStateRef.current;
+    st.isPointerDown = true;
+
+    if (modifiersRef.current.drawFreePosition) {
+      const effectiveT = engine.getCurrentTime() - (modifiersRef.current.audioOffsetMs || 0) / 1000;
+      const activeItem = strokesWithMetrics.find(
+        (item) =>
+          !st.resolvedIds.has(item.stroke.id) &&
+          effectiveT >= item.windowStart &&
+          effectiveT <= item.windowEnd
+      );
+      if (activeItem) {
+        const box = getPlayfieldBox(rect.width, rect.height);
+        const nx = (x - box.x) / box.size;
+        const ny = (y - box.y) / box.size;
+        const refPt =
+          st.playerProgress <= 0.06
+            ? activeItem.stroke.points[0]
+            : getPointAtProgress(activeItem.stroke.points, activeItem.metrics, st.playerProgress);
+        st.freeAnchorOffset = {
+          strokeId: activeItem.stroke.id,
+          dx: nx - refPt.x,
+          dy: ny - refPt.y,
+        };
+      }
+    }
+
     evaluatePointerAt(e.clientX, e.clientY);
   };
 
@@ -1154,6 +1249,7 @@ export function DrawPlayer({
       playerProgress: 0,
       inCorridorSamples: 0,
       totalSamples: 0,
+      freeAnchorOffset: null,
       isPointerDown: false,
       score: 0,
       combo: 0,
@@ -1210,6 +1306,8 @@ export function DrawPlayer({
     st.resolvedIds = resolved;
     st.activeId = null;
     st.autoStrokeId = null;
+    st.freeAnchorOffset = null;
+    st.playerProgress = 0;
     st.finished = false;
 
     setHud((h) => ({
@@ -1488,10 +1586,29 @@ export function DrawPlayer({
                   onClick={() =>
                     onChangeModifiers({ ...modifiers, hapticsEnabled: !modifiers.hapticsEnabled })
                   }
-                  className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0A0A0A] whitespace-nowrap cursor-pointer hover:bg-[#F5F5F5]"
                 >
                   <Smartphone className="h-3.5 w-3.5" />
                   <span>{modifiers.hapticsEnabled ? 'Haptics: Yes' : 'Haptics: No'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeModifiers({
+                      ...modifiers,
+                      drawFreePosition: !modifiers.drawFreePosition,
+                    })
+                  }
+                  title="Draw the shown shape from anywhere on the canvas"
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                    modifiers.drawFreePosition
+                      ? 'border-[#0A0A0A] bg-[#0A0A0A] text-[#FFFFFF]'
+                      : 'border-[#D4D4D4] bg-[#FFFFFF] text-[#525252]'
+                  }`}
+                >
+                  <Move className="h-3.5 w-3.5" />
+                  <span>{modifiers.drawFreePosition ? 'Draw Anywhere: Yes' : 'Draw Anywhere: No'}</span>
                 </button>
               </div>
 

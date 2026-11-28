@@ -12,7 +12,7 @@ export async function resizeCoverImageToDataUrl(
     lower.endsWith('.gif');
 
   if (!isImageMime && !isImageExt) {
-    throw new Error('Selecciona una imagen válida (PNG, JPG o WebP).');
+    throw new Error('Select a valid image (PNG, JPG, or WebP).');
   }
 
   const objectUrl = URL.createObjectURL(file);
@@ -20,7 +20,7 @@ export async function resizeCoverImageToDataUrl(
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('No se pudo cargar la imagen seleccionada.'));
+      image.onerror = () => reject(new Error('Could not load the selected image.'));
       image.src = objectUrl;
     });
 
@@ -34,7 +34,7 @@ export async function resizeCoverImageToDataUrl(
     canvas.height = outSize;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error('No se pudo procesar la portada en el navegador.');
+      throw new Error('Could not process cover image in browser.');
     }
 
     ctx.fillStyle = '#FFFFFF';
