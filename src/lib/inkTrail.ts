@@ -5,6 +5,7 @@ import {
   type PenColorMode,
   type PenConfig,
   type PenDashMode,
+  type PenDryMedia,
   type PenHitBurstStyle,
   type PenPaperTexture,
   type PenPressureCurve,
@@ -124,41 +125,121 @@ function hslToRgbTuple(hDeg: number, s: number, l: number): [number, number, num
   ];
 }
 
+function rgbTupleToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) * 0.5;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h * 60, s, l];
+}
+
 function getDynamicColorRgb(
   colorMode: PenColorMode,
   baseTuple: [number, number, number],
   cumDist: number,
   strokeTotalLen: number,
-  penConfig: PenConfig
+  penConfig: PenConfig,
+  nodeSpeed = 0.6,
+  nodePressure = 0.5,
+  segAngleRad = 0,
+  seed = 0
 ): string {
-  if (colorMode === 'solido') {
-    return `${baseTuple[0]}, ${baseTuple[1]}, ${baseTuple[2]}`;
-  }
+  let out: [number, number, number] = baseTuple;
+
   if (colorMode === 'degradado') {
     const secTuple = applyInkDilution(
       hexToRgbTuple(penConfig.secondaryColor || '#DC2626'),
       penConfig.inkDarkness
     );
     const t = Math.max(0, Math.min(1, cumDist / Math.max(120, strokeTotalLen)));
-    const r = Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * t);
-    const g = Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * t);
-    const b = Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * t);
-    return `${r}, ${g}, ${b}`;
-  }
-  if (colorMode === 'bicolor') {
+    out = [
+      Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * t),
+      Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * t),
+      Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * t),
+    ];
+  } else if (colorMode === 'bicolor') {
     const secTuple = applyInkDilution(
       hexToRgbTuple(penConfig.secondaryColor || '#DC2626'),
       penConfig.inkDarkness
     );
     const mix = 0.5 - 0.5 * Math.cos(cumDist * 0.085);
-    const r = Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * mix);
-    const g = Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * mix);
-    const b = Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * mix);
-    return `${r}, ${g}, ${b}`;
+    out = [
+      Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * mix),
+      Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * mix),
+      Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * mix),
+    ];
+  } else if (colorMode === 'velocidad') {
+    const secTuple = applyInkDilution(
+      hexToRgbTuple(penConfig.secondaryColor || '#EA580C'),
+      penConfig.inkDarkness
+    );
+    const t = Math.max(0, Math.min(1, (nodeSpeed - 0.2) / 1.35));
+    out = [
+      Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * t),
+      Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * t),
+      Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * t),
+    ];
+  } else if (colorMode === 'presion') {
+    const secTuple = applyInkDilution(
+      hexToRgbTuple(penConfig.secondaryColor || '#DC2626'),
+      penConfig.inkDarkness
+    );
+    const t = Math.max(0, Math.min(1, (nodePressure - 0.15) / 0.72));
+    out = [
+      Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * t),
+      Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * t),
+      Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * t),
+    ];
+  } else if (colorMode === 'angulo') {
+    const secTuple = applyInkDilution(
+      hexToRgbTuple(penConfig.secondaryColor || '#D97706'),
+      penConfig.inkDarkness
+    );
+    const t = 0.5 + 0.5 * Math.sin(segAngleRad * 2);
+    out = [
+      Math.round(baseTuple[0] + (secTuple[0] - baseTuple[0]) * t),
+      Math.round(baseTuple[1] + (secTuple[1] - baseTuple[1]) * t),
+      Math.round(baseTuple[2] + (secTuple[2] - baseTuple[2]) * t),
+    ];
+  } else if (colorMode === 'arcoiris') {
+    out = hslToRgbTuple(cumDist * 1.4, 0.82, 0.48);
   }
-  // arcoiris
-  const [r, g, b] = hslToRgbTuple(cumDist * 1.4, 0.82, 0.48);
-  return `${r}, ${g}, ${b}`;
+
+  if (penConfig.hueJitter > 0 && seed !== 0) {
+    const jAmt = (penConfig.hueJitter / 100) * 65;
+    const [h, s, l] = rgbTupleToHsl(out[0], out[1], out[2]);
+    const shiftedH = h + (hash01(seed + 711) - 0.5) * jAmt;
+    const shiftedL = Math.max(0.12, Math.min(0.82, l + (hash01(seed + 733) - 0.5) * (penConfig.hueJitter / 100) * 0.14));
+    out = hslToRgbTuple(shiftedH, Math.max(s, s < 0.08 ? 0 : s), shiftedL);
+  }
+
+  return `${out[0]}, ${out[1]}, ${out[2]}`;
+}
+
+export function resolvePenProgressColor(
+  penConfig: PenConfig,
+  progressFrac: number
+): { rgb: string; alpha: number } {
+  const baseTuple = getEffectiveShadeTuple(penConfig);
+  const clamped = Math.max(0, Math.min(1, progressFrac));
+  const rgb = getDynamicColorRgb(
+    penConfig.colorMode,
+    baseTuple,
+    clamped * 280,
+    280,
+    penConfig
+  );
+  const alpha = Math.max(0.45, Math.min(1, penConfig.opacity / 100));
+  return { rgb, alpha };
 }
 
 function isDashVisible(cumDist: number, dashMode: PenDashMode, dia: number): boolean {
@@ -224,6 +305,43 @@ function getTextureAlpha(
   return 1 - s * (1 - grain);
 }
 
+function getDryMediaAlpha(
+  x: number,
+  y: number,
+  dryMedia: PenDryMedia,
+  toothScalePct: number,
+  seed: number
+): number {
+  if (dryMedia === 'ninguna') return 1;
+  const sc = Math.max(0.5, Math.min(2, (toothScalePct || 100) / 100));
+  const sx = x / sc;
+  const sy = y / sc;
+
+  if (dryMedia === 'grafito') {
+    // Directional pencil tooth that skips subtle valleys of cotton paper
+    const ridges = Math.sin(sx * 0.95 + sy * 0.42) * 0.5 + 0.5;
+    const micro = hash01(Math.floor(sx * 0.9) * 374761393 + Math.floor(sy * 0.9) * 668265263 + (seed & 7));
+    return ridges * 0.45 + micro * 0.55 > 0.28 ? 0.52 + micro * 0.48 : 0.08;
+  }
+
+  if (dryMedia === 'pastel') {
+    // Flaky wax/chalk oil pastel skips broad chunks of paper tooth
+    const tooth = Math.sin(sx * 0.55) * Math.cos(sy * 0.6) * 0.5 + 0.5;
+    const flake = hash01(Math.floor(sx * 0.5) * 19349663 ^ Math.floor(sy * 0.5) * 83492791);
+    return tooth * 0.55 + flake * 0.45 > 0.36 ? 0.68 + flake * 0.32 : 0.14;
+  }
+
+  // rayado-cruz (cross-hatch architectural sketch lines)
+  const period = 5.5;
+  const a1 = (((sx + sy) % period) + period) % period;
+  const a2 = (((sx - sy) % period) + period) % period;
+  const onLine1 = a1 < 1.35;
+  const onLine2 = a2 < 1.25;
+  if (onLine1 && onLine2) return 1;
+  if (onLine1 || onLine2) return 0.72;
+  return 0.12;
+}
+
 export class InkTrailEngine {
   private nodes: InkNode[] = [];
   private droplets: InkDroplet[] = [];
@@ -263,8 +381,8 @@ export class InkTrailEngine {
   ): void {
     if (!this.isDown) return;
 
-    const stab = Math.max(0, Math.min(10, penConfig.stabilizer));
-    const follow = stab > 0 ? Math.max(0.18, 1 - (stab / 10) * 0.78) : 1;
+    const stab = Math.max(0, Math.min(5, penConfig.stabilizer));
+    const follow = stab > 0 ? Math.max(0.18, 1 - (stab / 5) * 0.78) : 1;
     const x = this.lastX + (rawX - this.lastX) * follow;
     const y = this.lastY + (rawY - this.lastY) * follow;
 
@@ -398,14 +516,24 @@ export class InkTrailEngine {
       penConfig.nibRoundness < 92 ||
       penConfig.flow < 90 ||
       penConfig.paperTexture !== 'ninguna' ||
+      penConfig.dryMedia !== 'ninguna' ||
       penConfig.angleMode !== 'fijo' ||
       penConfig.angleJitter > 0 ||
       penConfig.dashMode !== 'solido' ||
-      penConfig.colorMode !== 'solido';
+      penConfig.colorMode !== 'solido' ||
+      penConfig.hueJitter > 0;
 
     ctx.save();
     ctx.lineCap = penConfig.capStyle === 'plano' ? 'butt' : 'round';
     ctx.lineJoin = penConfig.capStyle === 'plano' ? 'miter' : 'round';
+    if (penConfig.blendMode === 'multiply') {
+      ctx.globalCompositeOperation = 'multiply';
+    } else if (penConfig.blendMode === 'lighter') {
+      ctx.globalCompositeOperation = 'lighter';
+    }
+    const glowActive = penConfig.trailGlow > 0;
+    const glowBlur = glowActive ? 3 + (penConfig.trailGlow / 100) * 16 : 0;
+    const glowColor = `rgba(${rgb}, ${(0.22 + (penConfig.trailGlow / 100) * 0.52).toFixed(3)})`;
 
     const computeNodeDiameter = (
       node: InkNode,
@@ -470,6 +598,48 @@ export class InkTrailEngine {
         alphaMult: penConfig.shadowOpacity / 100,
         shiftX: penConfig.shadowOffsetPx,
         shiftY: penConfig.shadowOffsetPx,
+        isWhiteCore: false,
+      });
+    }
+
+    if (penConfig.echoTrail > 0) {
+      const echoRatio = penConfig.echoTrail / 100;
+      const echoShift = 3 + echoRatio * 7;
+      const secTuple = applyInkDilution(
+        hexToRgbTuple(penConfig.secondaryColor || '#DC2626'),
+        penConfig.inkDarkness
+      );
+      passes.push({
+        forcedRgb: `${secTuple[0]}, ${secTuple[1]}, ${secTuple[2]}`,
+        diaDelta: -Math.min(3, baseThick * 0.22),
+        alphaMult: 0.16 + echoRatio * 0.28,
+        shiftX: echoShift,
+        shiftY: echoShift * 0.65,
+        isWhiteCore: false,
+      });
+    }
+
+    if (penConfig.paperBleed > 0) {
+      const bleedRatio = penConfig.paperBleed / 100;
+      passes.push({
+        forcedRgb: null,
+        diaDelta: 3 + bleedRatio * Math.max(6, baseThick * 0.9),
+        alphaMult: 0.07 + bleedRatio * 0.14,
+        shiftX: 0,
+        shiftY: 0,
+        isWhiteCore: false,
+      });
+    }
+
+    if (penConfig.wetEdge > 0 && penConfig.outlineMode !== 'hueco') {
+      const wetRatio = penConfig.wetEdge / 100;
+      const darken = (v: number) => Math.max(0, Math.round(v * (1 - wetRatio * 0.48)));
+      passes.push({
+        forcedRgb: `${darken(baseTuple[0])}, ${darken(baseTuple[1])}, ${darken(baseTuple[2])}`,
+        diaDelta: 1.5 + wetRatio * 3.2,
+        alphaMult: 0.18 + wetRatio * 0.28,
+        shiftX: 0,
+        shiftY: 0,
         isWhiteCore: false,
       });
     }
@@ -615,7 +785,8 @@ export class InkTrailEngine {
           if (lineOffset === 0 && isDashVisible(curr.cumDist, penConfig.dashMode, mCurr.dia)) {
             const texA = pass.isWhiteCore
               ? 1
-              : getTextureAlpha(curr.x, curr.y, penConfig.paperTexture, penConfig.textureStrength);
+              : getTextureAlpha(curr.x, curr.y, penConfig.paperTexture, penConfig.textureStrength) *
+                getDryMediaAlpha(curr.x, curr.y, penConfig.dryMedia, penConfig.toothScale, curr.seed);
             const dabAlpha = Math.min(
               1,
               baseOpacity * flowScale * fadeAlpha * mCurr.alphaScale * texA * pass.alphaMult
@@ -626,7 +797,17 @@ export class InkTrailEngine {
                 : nibAngleRad + (hash01(curr.seed + 56) - 0.5) * angleJitterRad;
             const dabRgb =
               pass.forcedRgb ??
-              getDynamicColorRgb(penConfig.colorMode, baseTuple, curr.cumDist, totalLen, penConfig);
+              getDynamicColorRgb(
+                penConfig.colorMode,
+                baseTuple,
+                curr.cumDist,
+                totalLen,
+                penConfig,
+                curr.speed,
+                curr.pressure,
+                effAngle,
+                curr.seed
+              );
 
             this.drawDab(
               ctx,
@@ -694,7 +875,8 @@ export class InkTrailEngine {
           const py = prev.y + segDy * t + normY + dyOff + pass.shiftY;
           const texA = pass.isWhiteCore
             ? 1
-            : getTextureAlpha(px, py, penConfig.paperTexture, penConfig.textureStrength);
+            : getTextureAlpha(px, py, penConfig.paperTexture, penConfig.textureStrength) *
+              getDryMediaAlpha(px, py, penConfig.dryMedia, penConfig.toothScale, dabSeed);
           const dabAlpha = Math.min(
             1,
             baseOpacity * flowScale * fadeAlpha * alphaBase * jitterOp * texA * pass.alphaMult
@@ -712,7 +894,17 @@ export class InkTrailEngine {
 
           const dabRgb =
             pass.forcedRgb ??
-            getDynamicColorRgb(penConfig.colorMode, baseTuple, cumD, totalLen, penConfig);
+            getDynamicColorRgb(
+              penConfig.colorMode,
+              baseTuple,
+              cumD,
+              totalLen,
+              penConfig,
+              prev.speed + (curr.speed - prev.speed) * t,
+              prev.pressure + (curr.pressure - prev.pressure) * t,
+              segAngle,
+              dabSeed
+            );
 
           this.drawDab(
             ctx,
@@ -740,11 +932,108 @@ export class InkTrailEngine {
       const lineOffset = (lineIdx - (parallelCount - 1) / 2) * parallelGap;
       if (!isSoftOrTextured && this.nodes.length >= 2) {
         for (const pass of passes) {
+          ctx.shadowBlur = glowActive && !pass.isWhiteCore && pass.shiftX === 0 ? glowBlur : 0;
+          ctx.shadowColor = glowActive ? glowColor : 'transparent';
+          if (pass.isWhiteCore && penConfig.blendMode !== 'normal') {
+            ctx.globalCompositeOperation = 'source-over';
+          }
           renderContinuousPass(pass, lineOffset);
         }
       } else if (this.nodes.length >= 1) {
         for (const pass of passes) {
+          ctx.shadowBlur = glowActive && !pass.isWhiteCore && pass.shiftX === 0 ? glowBlur : 0;
+          ctx.shadowColor = glowActive ? glowColor : 'transparent';
+          if (pass.isWhiteCore && penConfig.blendMode !== 'normal') {
+            ctx.globalCompositeOperation = 'source-over';
+          }
           renderDabPass(pass, lineOffset);
+        }
+      }
+    }
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
+
+    // Start Ink Pool (calligraphic loaded blot where stroke begins)
+    if (penConfig.startDrop > 0 && this.nodes.length >= 1) {
+      const dropRatio = penConfig.startDrop / 100;
+      for (let i = 0; i < this.nodes.length; i++) {
+        const n = this.nodes[i];
+        if (i > 0 && this.nodes[i - 1].strokeId === n.strokeId) continue;
+        let fadeAlpha = 1;
+        if (mode === 'fast-fade') {
+          const life = Math.max(0, 1 - (nowMs - n.timeMs) / fadeDurationMs);
+          fadeAlpha = life * life;
+        }
+        if (fadeAlpha <= 0.05) continue;
+        const poolR = Math.max(2.5, baseThick * (0.48 + dropRatio * 0.44));
+        const poolAlpha = fadeAlpha * baseOpacity * (0.48 + dropRatio * 0.42);
+        const poolRgb = getDynamicColorRgb(
+          penConfig.colorMode,
+          baseTuple,
+          0,
+          strokeTotals.get(n.strokeId) ?? 120,
+          penConfig,
+          n.speed,
+          n.pressure,
+          nibAngleRad,
+          n.seed
+        );
+        ctx.fillStyle = `rgba(${poolRgb}, ${poolAlpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, poolR, 0, Math.PI * 2);
+        ctx.fill();
+        if (dropRatio > 0.35) {
+          ctx.fillStyle = `rgba(${poolRgb}, ${(poolAlpha * 0.28).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, poolR * 1.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Tail Flick Whiskers (dry-brush hair streaks fanning off finished stroke ends)
+    if (penConfig.tailFlick > 0 && this.nodes.length >= 2) {
+      const flickRatio = penConfig.tailFlick / 100;
+      for (let i = 0; i < this.nodes.length; i++) {
+        const curr = this.nodes[i];
+        const isEnd =
+          i === this.nodes.length - 1 || this.nodes[i + 1].strokeId !== curr.strokeId;
+        if (!isEnd) continue;
+        if (this.isDown && curr.strokeId === this.activeStrokeId) continue;
+        if (i === 0 || this.nodes[i - 1].strokeId !== curr.strokeId) continue;
+        let fadeAlpha = 1;
+        if (mode === 'fast-fade') {
+          const life = Math.max(0, 1 - (nowMs - curr.timeMs) / fadeDurationMs);
+          fadeAlpha = life * life;
+        }
+        if (fadeAlpha <= 0.05) continue;
+        const prev = this.nodes[i - 1];
+        const ang = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+        const totalLen = strokeTotals.get(curr.strokeId) ?? 120;
+        const endRgb = getDynamicColorRgb(
+          penConfig.colorMode,
+          baseTuple,
+          curr.cumDist,
+          totalLen,
+          penConfig,
+          curr.speed,
+          curr.pressure,
+          ang,
+          curr.seed
+        );
+        const whiskers = 3 + Math.round(flickRatio * 3);
+        for (let w = 0; w < whiskers; w++) {
+          const spread = (w - (whiskers - 1) / 2) * (baseThick * 0.24);
+          const wx = curr.x + Math.cos(ang + Math.PI / 2) * spread;
+          const wy = curr.y + Math.sin(ang + Math.PI / 2) * spread;
+          const len = (10 + hash01(curr.seed + w * 29) * 18) * (0.45 + flickRatio * 0.9);
+          const wAng = ang + (hash01(curr.seed + w * 43) - 0.5) * 0.22;
+          ctx.strokeStyle = `rgba(${endRgb}, ${(fadeAlpha * baseOpacity * (0.35 + hash01(curr.seed + w * 17) * 0.45)).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.7, baseThick * 0.09);
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx + Math.cos(wAng) * len, wy + Math.sin(wAng) * len);
+          ctx.stroke();
         }
       }
     }
@@ -776,17 +1065,49 @@ export class InkTrailEngine {
           baseTuple,
           n.cumDist,
           totalLen,
-          penConfig
+          penConfig,
+          n.speed,
+          n.pressure
         );
 
-        ctx.strokeStyle = `rgba(${starRgb}, ${(fadeAlpha * baseOpacity * 0.78).toFixed(3)})`;
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(sx - starR, sy);
-        ctx.lineTo(sx + starR, sy);
-        ctx.moveTo(sx, sy - starR);
-        ctx.lineTo(sx, sy + starR);
-        ctx.stroke();
+        const sAlpha = fadeAlpha * baseOpacity * 0.82;
+        if (penConfig.sparkleShape === 'punto') {
+          ctx.fillStyle = `rgba(${starRgb}, ${sAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, starR * 0.58, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (penConfig.sparkleShape === 'diamante') {
+          ctx.fillStyle = `rgba(${starRgb}, ${sAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - starR);
+          ctx.lineTo(sx + starR * 0.68, sy);
+          ctx.lineTo(sx, sy + starR);
+          ctx.lineTo(sx - starR * 0.68, sy);
+          ctx.closePath();
+          ctx.fill();
+        } else if (penConfig.sparkleShape === 'estrella') {
+          ctx.fillStyle = `rgba(${starRgb}, ${sAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          for (let sp = 0; sp < 10; sp++) {
+            const rad = sp % 2 === 0 ? starR * 1.15 : starR * 0.45;
+            const a = (sp * Math.PI) / 5 - Math.PI / 2;
+            const vx = sx + Math.cos(a) * rad;
+            const vy = sy + Math.sin(a) * rad;
+            if (sp === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = `rgba(${starRgb}, ${sAlpha.toFixed(3)})`;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(sx - starR, sy);
+          ctx.lineTo(sx + starR, sy);
+          ctx.moveTo(sx, sy - starR);
+          ctx.lineTo(sx, sy + starR);
+          ctx.stroke();
+        }
       }
     }
 
@@ -893,6 +1214,99 @@ export class InkTrailEngine {
       return;
     }
 
+    if (shape === 'estrella') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(nibAngleRad);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      for (let sp = 0; sp < 10; sp++) {
+        const rad = sp % 2 === 0 ? r * 1.15 : r * 0.46;
+        const a = (sp * Math.PI) / 5 - Math.PI / 2;
+        const vx = Math.cos(a) * rad;
+        const vy = Math.sin(a) * rad;
+        if (sp === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (shape === 'corazon') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(nibAngleRad);
+      ctx.scale(r / 10, r / 10);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(0, 9);
+      ctx.bezierCurveTo(-12, 1, -11, -10, -4, -10);
+      ctx.bezierCurveTo(-1, -10, 0, -7, 0, -5);
+      ctx.bezierCurveTo(0, -7, 1, -10, 4, -10);
+      ctx.bezierCurveTo(11, -10, 12, 1, 0, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (shape === 'lapiz') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(nibAngleRad);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(r * 1.15, 0);
+      ctx.lineTo(0, r * Math.max(0.35, roundness * 0.55));
+      ctx.lineTo(-r * 1.0, r * Math.max(0.28, roundness * 0.45));
+      ctx.lineTo(-r * 1.0, -r * Math.max(0.28, roundness * 0.45));
+      ctx.lineTo(0, -r * Math.max(0.35, roundness * 0.55));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (shape === 'hoja') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(nibAngleRad);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(-r * 1.35, 0);
+      ctx.quadraticCurveTo(0, -r * Math.max(0.45, roundness * 0.85), r * 1.35, 0);
+      ctx.quadraticCurveTo(0, r * Math.max(0.45, roundness * 0.85), -r * 1.35, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    if (shape === 'flor') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(nibAngleRad);
+      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+      for (let p = 0; p < 5; p++) {
+        const a = (p * Math.PI * 2) / 5 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.cos(a) * r * 0.56,
+          Math.sin(a) * r * 0.56,
+          r * 0.46,
+          r * 0.34,
+          a,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
     if (shape === 'cuadrado') {
       ctx.save();
       ctx.translate(x, y);
@@ -927,13 +1341,15 @@ export function renderBrushPreviewStrip(
   width: number,
   height: number,
   penConfig: PenConfig,
-  comboCount = 0
+  comboCount = 0,
+  paperBg = '#FFFFFF',
+  guideColor = '#F0F0F0'
 ): void {
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = paperBg;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = '#F0F0F0';
+  ctx.strokeStyle = guideColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(12, height * 0.5);
@@ -990,7 +1406,13 @@ export function renderPenCursor(
   if (penConfig.cursor === 'ninguno') return;
   const scale = (penConfig.cursorScale || 100) / 100;
   const sizeMult = Math.max(0.55, Math.min(2.2, (penConfig.thicknessPx / 11) * scale));
-  const rgb = getEffectiveShadeRgb(penConfig);
+  const rgb =
+    penConfig.cursorColorMode === 'secundario'
+      ? hexToRgbTuple(penConfig.secondaryColor || '#DC2626').join(', ')
+      : penConfig.cursorColorMode === 'contraste'
+        ? '250, 248, 242'
+        : getEffectiveShadeRgb(penConfig);
+  const strokeContrast = penConfig.cursorColorMode === 'contraste';
 
   ctx.save();
   if (penConfig.cursor === 'punto') {
@@ -999,10 +1421,15 @@ export function renderPenCursor(
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    if (strokeContrast) {
+      ctx.strokeStyle = '#171513';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
   } else if (penConfig.cursor === 'mira') {
     const arm = 8 * sizeMult;
-    ctx.strokeStyle = `rgba(${rgb}, 0.85)`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `rgba(${rgb}, 0.9)`;
+    ctx.lineWidth = strokeContrast ? 2.2 : 1.5;
     ctx.beginPath();
     ctx.moveTo(x - arm, y);
     ctx.lineTo(x + arm, y);
@@ -1014,8 +1441,8 @@ export function renderPenCursor(
     ctx.stroke();
   } else if (penConfig.cursor === 'cruz') {
     const arm = 10 * sizeMult;
-    ctx.strokeStyle = `rgba(${rgb}, 0.88)`;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = `rgba(${rgb}, 0.9)`;
+    ctx.lineWidth = strokeContrast ? 2 : 1.25;
     ctx.beginPath();
     ctx.moveTo(x - arm, y);
     ctx.lineTo(x - 2.5, y);
@@ -1026,6 +1453,79 @@ export function renderPenCursor(
     ctx.moveTo(x, y + 2.5);
     ctx.lineTo(x, y + arm);
     ctx.stroke();
+  } else if (penConfig.cursor === 'pluma') {
+    const s = 12 * Math.max(0.75, Math.min(1.6, scale));
+    ctx.translate(x, y);
+    ctx.rotate(-0.65);
+    ctx.fillStyle = `rgba(${rgb}, ${isDown ? '0.96' : '0.84'})`;
+    ctx.strokeStyle = strokeContrast ? '#171513' : 'rgba(250, 248, 242, 0.85)';
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-s * 0.48, -s * 0.92);
+    ctx.lineTo(0, -s * 1.48);
+    ctx.lineTo(s * 0.48, -s * 0.92);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = strokeContrast ? '#171513' : '#FAF8F2';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -s * 0.72);
+    ctx.stroke();
+  } else if (penConfig.cursor === 'lapiz') {
+    const s = 12 * Math.max(0.75, Math.min(1.6, scale));
+    ctx.translate(x, y);
+    ctx.rotate(-0.78);
+    // Sharpened wood tip
+    ctx.fillStyle = '#EFE6D2';
+    ctx.strokeStyle = strokeContrast ? '#171513' : `rgba(${rgb}, 0.9)`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-s * 0.28, -s * 0.62);
+    ctx.lineTo(s * 0.28, -s * 0.62);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Graphite lead point
+    ctx.fillStyle = `rgba(${rgb}, 0.98)`;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-s * 0.11, -s * 0.26);
+    ctx.lineTo(s * 0.11, -s * 0.26);
+    ctx.closePath();
+    ctx.fill();
+    // Painted barrel
+    ctx.fillStyle = `rgba(${rgb}, ${isDown ? '0.96' : '0.86'})`;
+    ctx.fillRect(-s * 0.28, -s * 1.95, s * 0.56, s * 1.33);
+    ctx.strokeRect(-s * 0.28, -s * 1.95, s * 0.56, s * 1.33);
+    // Ferrule band
+    ctx.fillStyle = '#D6D3D1';
+    ctx.fillRect(-s * 0.28, -s * 2.18, s * 0.56, s * 0.23);
+  } else if (penConfig.cursor === 'anillo') {
+    const r = Math.max(4, penConfig.thicknessPx * 0.55 * scale);
+    const angle = (penConfig.nibAngleDeg * Math.PI) / 180;
+    const roundness = Math.max(0.25, penConfig.nibRoundness / 100);
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    if (strokeContrast) {
+      ctx.strokeStyle = 'rgba(23, 21, 19, 0.75)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * roundness, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = `rgba(${rgb}, ${isDown ? '0.98' : '0.8'})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * roundness, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(${rgb}, 0.85)`;
+    ctx.beginPath();
+    ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
+    ctx.fill();
   } else {
     const r = Math.max(3, (isDown ? 7 : 5.5) * sizeMult);
     const angle = (penConfig.nibAngleDeg * Math.PI) / 180;
@@ -1033,7 +1533,7 @@ export function renderPenCursor(
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.fillStyle = `rgba(${rgb}, ${isDown ? '0.92' : '0.22'})`;
-    ctx.strokeStyle = `rgba(${rgb}, 0.88)`;
+    ctx.strokeStyle = strokeContrast ? '#171513' : `rgba(${rgb}, 0.88)`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.ellipse(0, 0, r, r * roundness, 0, 0, Math.PI * 2);

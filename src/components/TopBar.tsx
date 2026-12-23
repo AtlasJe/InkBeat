@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { BookOpen, Library, PenTool, Plus, PlusCircle } from 'lucide-react';
+import { BookOpen, Languages, Library, PenTool, Plus, PlusCircle } from 'lucide-react';
 import appIconImg from '../assets/images/inkbeat_unified_icon_1795813270245.jpg';
+import { useLanguage } from '../lib/i18n';
 import type { AppView } from '../types/game';
 import { BrandIcon } from './BrandIcon';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -12,6 +13,7 @@ interface TopBarProps {
 
 export function TopBar({ onNavigateHome, onCreateNew }: TopBarProps) {
   const [iconError, setIconError] = useState(false);
+  const { lang, toggleLang, tr } = useLanguage();
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[#E5E5E5] bg-[#FFFFFF]/95 backdrop-blur pt-[env(safe-area-inset-top)]">
@@ -38,6 +40,16 @@ export function TopBar({ onNavigateHome, onCreateNew }: TopBarProps) {
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleLang}
+            title={tr('Switch to Spanish', 'Cambiar a inglés')}
+            aria-label={tr('Language: English. Switch to Spanish', 'Idioma: Español. Cambiar a inglés')}
+            className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D4D4] bg-[#FFFFFF] px-2.5 text-xs font-semibold text-[#0A0A0A] whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#F5F5F5]"
+          >
+            <Languages className="h-3.5 w-3.5" />
+            <span>{lang === 'en' ? 'EN' : 'ES'}</span>
+          </button>
           <PWAInstallButton compact />
           <button
             type="button"
@@ -45,7 +57,7 @@ export function TopBar({ onNavigateHome, onCreateNew }: TopBarProps) {
             className="inline-flex h-9 items-center gap-1 rounded-md bg-[#0A0A0A] px-3 text-xs font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 cursor-pointer transition-colors hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A0A0A]"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>New</span>
+            <span>{tr('New', 'Nuevo')}</span>
           </button>
         </div>
       </div>
@@ -58,25 +70,27 @@ interface BottomNavProps {
   onNavigate: (view: AppView) => void;
 }
 
-const NAV_ITEMS: Array<{
-  id: AppView;
-  label: string;
-  Icon: typeof Library;
-}> = [
-  { id: 'LIBRARY', label: 'Library', Icon: Library },
-  { id: 'PEN_STUDIO', label: 'Brush', Icon: PenTool },
-  { id: 'CREATE', label: 'Compose', Icon: PlusCircle },
-  { id: 'GUIDE', label: 'Tutorial', Icon: BookOpen },
-];
-
 export function BottomNav({ currentView, onNavigate }: BottomNavProps) {
+  const { tr } = useLanguage();
+
+  const navItems: Array<{
+    id: AppView;
+    label: string;
+    Icon: typeof Library;
+  }> = [
+    { id: 'LIBRARY', label: tr('Library', 'Biblioteca'), Icon: Library },
+    { id: 'PEN_STUDIO', label: tr('Brush', 'Pincel'), Icon: PenTool },
+    { id: 'CREATE', label: tr('Compose', 'Componer'), Icon: PlusCircle },
+    { id: 'GUIDE', label: tr('Tutorial', 'Tutorial'), Icon: BookOpen },
+  ];
+
   return (
     <nav
-      aria-label="Main navigation"
+      aria-label={tr('Main navigation', 'Navegación principal')}
       className="fixed bottom-0 left-1/2 z-30 w-full max-w-[840px] -translate-x-1/2 border-t border-[#E5E5E5] bg-[#FFFFFF]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-4">
-        {NAV_ITEMS.map(({ id, label, Icon }) => {
+        {navItems.map(({ id, label, Icon }) => {
           const active = currentView === id;
           return (
             <button

@@ -38,11 +38,15 @@ export function angularDiffRad(a: number, b: number): number {
   return diff;
 }
 
+export type FlickKind = 'flick' | 'catch' | 'stretch';
+
 export interface FlickNote {
   id: string;
   type: 'flick';
   time: number;
   direction: DirectionIndex;
+  kind?: FlickKind;
+  durationSec?: number; // For 'stretch' notes (0.35..4.0s)
 }
 
 export interface HoldSegment {
@@ -59,11 +63,27 @@ export interface HoldChainNote {
 
 export type DirectionEvent = FlickNote | HoldChainNote;
 
+export function normalizeStretchDuration(sec?: number): number {
+  if (typeof sec !== 'number' || !Number.isFinite(sec)) return 0.9;
+  return Math.max(0.35, Math.min(4.0, Math.round(sec * 100) / 100));
+}
+
 export function normalizeFlickEvents(events: DirectionEvent[]): FlickNote[] {
   const out: FlickNote[] = [];
   for (const ev of events) {
     if (ev.type === 'flick') {
-      out.push(ev);
+      const kind: FlickKind =
+        ev.kind === 'catch' || ev.kind === 'stretch' ? ev.kind : 'flick';
+      out.push({
+        id: ev.id,
+        type: 'flick',
+        time: ev.time,
+        direction: ev.direction,
+        ...(kind !== 'flick' ? { kind } : {}),
+        ...(kind === 'stretch'
+          ? { durationSec: normalizeStretchDuration(ev.durationSec) }
+          : {}),
+      });
     } else {
       ev.segments.forEach((seg, idx) => {
         out.push({
@@ -104,15 +124,28 @@ export type SurvivalMode = 'off' | 'life' | 'sudden-death';
 export type PenStyle = 'sumi' | 'caligrafia' | 'fineliner' | 'carboncillo';
 export type PenSize = 'fino' | 'medio' | 'grueso';
 export type PenShade = 'negro' | 'tinta' | 'gris';
-export type PenCursor = 'pincel' | 'punto' | 'mira' | 'cruz' | 'ninguno';
+export type PenCursor =
+  | 'pincel'
+  | 'lapiz'
+  | 'punto'
+  | 'mira'
+  | 'cruz'
+  | 'pluma'
+  | 'anillo'
+  | 'ninguno';
 export type PenTipShape =
   | 'redondo'
+  | 'lapiz'
   | 'cincel'
   | 'cerdas'
   | 'aerosol'
   | 'cuadrado'
   | 'diamante'
-  | 'caligrafico';
+  | 'caligrafico'
+  | 'hoja'
+  | 'flor'
+  | 'estrella'
+  | 'corazon';
 export type PenPigment =
   | 'negro'
   | 'carbon'
@@ -154,8 +187,19 @@ export type PenPaperTexture = 'ninguna' | 'washi' | 'lino' | 'trama' | 'rayado';
 export type PenHitBurstStyle = 'anillos' | 'salpicadura' | 'caligrafico' | 'minimal';
 export type PenComboReactive = 'normal' | 'creciente' | 'pulso';
 export type PenDashMode = 'solido' | 'guiones' | 'puntos' | 'morse';
-export type PenColorMode = 'solido' | 'degradado' | 'bicolor' | 'arcoiris';
+export type PenColorMode =
+  | 'solido'
+  | 'degradado'
+  | 'bicolor'
+  | 'arcoiris'
+  | 'velocidad'
+  | 'presion'
+  | 'angulo';
 export type PenCapStyle = 'redondo' | 'plano';
+export type PenSparkleShape = 'cruz' | 'estrella' | 'punto' | 'diamante';
+export type PenCursorColorMode = 'tinta' | 'secundario' | 'contraste';
+export type PenDryMedia = 'ninguna' | 'grafito' | 'pastel' | 'rayado-cruz';
+export type PenBlendMode = 'normal' | 'multiply' | 'lighter';
 
 export interface PenConfig {
   presetId: string;
@@ -173,12 +217,15 @@ export interface PenConfig {
   opacity: number; // 10..100
   flow: number; // 15..100
   spacing: number; // 4..120 (%)
-  stabilizer: number; // 0..10
+  stabilizer: number; // 0..5
   inkDarkness: number; // 20..100 (%)
+  hueJitter: number; // 0..100 (%)
   // Dinamica
   pressureCurve: PenPressureCurve;
   taperStart: number; // 0..100 (%)
   taperEnd: number; // 0..100 (%)
+  startDrop: number; // 0..100 (%)
+  tailFlick: number; // 0..100 (%)
   velocityWidth: number; // -100..100 (%)
   velocityOpacity: number; // 0..100 (%)
   pressureSensitivity: number; // 0..100 (%)
@@ -189,6 +236,8 @@ export interface PenConfig {
   // Textura y dispersion
   tipShape: PenTipShape;
   paperTexture: PenPaperTexture;
+  dryMedia: PenDryMedia;
+  toothScale: number; // 50..200 (%)
   textureStrength: number; // 0..100 (%)
   bristleGrain: number; // 0..100 (%)
   scatterPx: number; // 0..24 (px)
@@ -205,8 +254,15 @@ export interface PenConfig {
   shadowOffsetPx: number; // 0..12
   shadowOpacity: number; // 0..80 (%)
   sparkleTrail: number; // 0..100 (%)
+  sparkleShape: PenSparkleShape;
+  paperBleed: number; // 0..100 (%)
+  wetEdge: number; // 0..100 (%)
+  blendMode: PenBlendMode;
+  echoTrail: number; // 0..100 (%)
+  trailGlow: number; // 0..100 (%)
   // Juego y puntero
   cursorScale: number; // 50..200 (%)
+  cursorColorMode: PenCursorColorMode;
   trailFadeMs: number; // 180..1200 (ms)
   bloomIntensity: number; // 0..150 (%)
   hitBurstStyle: PenHitBurstStyle;
@@ -237,9 +293,12 @@ export const DEFAULT_PEN_CONFIG: PenConfig = {
   spacing: 8,
   stabilizer: 3,
   inkDarkness: 96,
+  hueJitter: 0,
   pressureCurve: 'suave',
   taperStart: 28,
   taperEnd: 62,
+  startDrop: 0,
+  tailFlick: 0,
   velocityWidth: -48,
   velocityOpacity: 28,
   pressureSensitivity: 68,
@@ -249,6 +308,8 @@ export const DEFAULT_PEN_CONFIG: PenConfig = {
   nibRoundness: 88,
   tipShape: 'redondo',
   paperTexture: 'ninguna',
+  dryMedia: 'ninguna',
+  toothScale: 100,
   textureStrength: 45,
   bristleGrain: 18,
   scatterPx: 0,
@@ -264,7 +325,14 @@ export const DEFAULT_PEN_CONFIG: PenConfig = {
   shadowOffsetPx: 0,
   shadowOpacity: 0,
   sparkleTrail: 0,
+  sparkleShape: 'cruz',
+  paperBleed: 0,
+  wetEdge: 0,
+  blendMode: 'normal',
+  echoTrail: 0,
+  trailGlow: 0,
   cursorScale: 100,
+  cursorColorMode: 'tinta',
   trailFadeMs: 420,
   bloomIntensity: 100,
   hitBurstStyle: 'anillos',
@@ -770,6 +838,260 @@ export const PEN_PRESETS: CustomPenPreset[] = [
       comboReactive: 'pulso',
     },
   },
+  {
+    id: 'estrella-fuga',
+    name: 'Starlight Gel',
+    description: 'Indigo gel tip that stamps tiny twinkling stars along your line',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'estrella-fuga',
+      style: 'fineliner',
+      inkPigment: 'indigo',
+      customColor: '#1E3A8A',
+      secondaryColor: '#D97706',
+      colorMode: 'degradado',
+      thicknessPx: 12,
+      tipShape: 'estrella',
+      spacing: 38,
+      sizeJitter: 28,
+      angleMode: 'seguir',
+      sparkleTrail: 75,
+      sparkleShape: 'estrella',
+      cursor: 'anillo',
+    },
+  },
+  {
+    id: 'corazon-sello',
+    name: 'Heart Stamp',
+    description: 'Playful crimson heart stamps with soft scatter and shimmer',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'corazon-sello',
+      style: 'sumi',
+      inkPigment: 'carmesi',
+      customColor: '#DC2626',
+      secondaryColor: '#DB2777',
+      colorMode: 'bicolor',
+      thicknessPx: 14,
+      tipShape: 'corazon',
+      spacing: 48,
+      scatterPx: 4,
+      sizeJitter: 22,
+      angleMode: 'aleatorio',
+      angleJitter: 25,
+      sparkleTrail: 45,
+      sparkleShape: 'diamante',
+      cursor: 'punto',
+    },
+  },
+  {
+    id: 'pulso-velocidad',
+    name: 'Velocity Ink',
+    description: 'Cool slate on slow curves that ignites vermilion on fast swipes',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'pulso-velocidad',
+      style: 'caligrafia',
+      inkPigment: 'indigo',
+      customColor: '#1E3A8A',
+      secondaryColor: '#EA580C',
+      colorMode: 'velocidad',
+      thicknessPx: 11,
+      velocityWidth: -42,
+      taperStart: 35,
+      taperEnd: 70,
+      wetEdge: 28,
+      cursor: 'pluma',
+      cursorColorMode: 'secundario',
+    },
+  },
+  {
+    id: 'aguada-humeda',
+    name: 'Wet Bleed Wash',
+    description: 'Soaked cotton-paper ink with soft bleed halo and pooled edges',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'aguada-humeda',
+      style: 'sumi',
+      inkPigment: 'sepia',
+      customColor: '#5C3D2E',
+      thicknessPx: 15,
+      opacity: 84,
+      inkDarkness: 76,
+      paperTexture: 'washi',
+      textureStrength: 38,
+      paperBleed: 65,
+      wetEdge: 55,
+      edgeSoftness: 18,
+      cursor: 'pincel',
+    },
+  },
+  {
+    id: 'lapiz-2b',
+    name: '2B Graphite Pencil',
+    description: 'Toothy graphite grain that skips across paper texture like a real sketch pencil',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'lapiz-2b',
+      style: 'carboncillo',
+      inkPigment: 'carbon',
+      customColor: '#3F3F46',
+      thicknessPx: 6,
+      opacity: 86,
+      flow: 82,
+      spacing: 7,
+      inkDarkness: 78,
+      tipShape: 'lapiz',
+      dryMedia: 'grafito',
+      toothScale: 95,
+      paperTexture: 'washi',
+      textureStrength: 34,
+      bristleGrain: 22,
+      sizeJitter: 14,
+      opacityJitter: 20,
+      splatter: 0,
+      edgeSoftness: 6,
+      taperStart: 16,
+      taperEnd: 28,
+      pressureSensitivity: 82,
+      cursor: 'lapiz',
+      hitBurstStyle: 'minimal',
+    },
+  },
+  {
+    id: 'pastel-oleo',
+    name: 'Oil Pastel Chalk',
+    description: 'Thick flaky pastel strokes with warm pigment jitter and dry tooth',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'pastel-oleo',
+      style: 'carboncillo',
+      inkPigment: 'bermellon',
+      customColor: '#EA580C',
+      secondaryColor: '#D97706',
+      colorMode: 'presion',
+      hueJitter: 24,
+      thicknessPx: 18,
+      opacity: 90,
+      flow: 76,
+      spacing: 11,
+      tipShape: 'cuadrado',
+      dryMedia: 'pastel',
+      toothScale: 135,
+      paperTexture: 'lino',
+      textureStrength: 45,
+      bristleGrain: 42,
+      scatterPx: 2.5,
+      sizeJitter: 20,
+      opacityJitter: 28,
+      splatter: 0,
+      edgeSoftness: 10,
+      nibRoundness: 68,
+      cursor: 'lapiz',
+    },
+  },
+  {
+    id: 'pluma-tintero',
+    name: 'Fountain Ink Pool',
+    description: 'Loaded fountain nib with an opening ink drop, wet edges, and flick whiskers',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'pluma-tintero',
+      style: 'caligrafia',
+      inkPigment: 'indigo',
+      customColor: '#1E3A8A',
+      thicknessPx: 10,
+      opacity: 96,
+      flow: 98,
+      spacing: 6,
+      inkDarkness: 98,
+      taperStart: 8,
+      taperEnd: 78,
+      startDrop: 80,
+      tailFlick: 65,
+      wetEdge: 46,
+      paperBleed: 28,
+      pressureCurve: 'firme',
+      pressureSensitivity: 85,
+      nibAngleDeg: 38,
+      nibRoundness: 52,
+      cursor: 'pluma',
+    },
+  },
+  {
+    id: 'bambu-hoja',
+    name: 'Bamboo Leaf Brush',
+    description: 'Graceful leaf nib shifting from jade to amber with stroke direction',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'bambu-hoja',
+      style: 'caligrafia',
+      inkPigment: 'jade',
+      customColor: '#059669',
+      secondaryColor: '#D97706',
+      colorMode: 'angulo',
+      thicknessPx: 14,
+      opacity: 92,
+      spacing: 24,
+      tipShape: 'hoja',
+      angleMode: 'seguir',
+      nibAngleDeg: 0,
+      tailFlick: 45,
+      wetEdge: 26,
+      cursor: 'pincel',
+    },
+  },
+  {
+    id: 'boceto-cruzado',
+    name: 'Cross-Hatch Sketcher',
+    description: 'Crisp pen-and-ink cross-hatching with layered multiply depth',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'boceto-cruzado',
+      style: 'fineliner',
+      inkPigment: 'sepia',
+      customColor: '#5C3D2E',
+      thicknessPx: 12,
+      opacity: 84,
+      inkDarkness: 88,
+      dryMedia: 'rayado-cruz',
+      toothScale: 110,
+      blendMode: 'multiply',
+      echoTrail: 36,
+      splatter: 0,
+      edgeSoftness: 0,
+      cursor: 'lapiz',
+      hitBurstStyle: 'caligrafico',
+    },
+  },
+  {
+    id: 'sakura-sello',
+    name: 'Sakura Blossom',
+    description: 'Delicate magenta blossom stamps with luminous echo ribbon and shimmer',
+    config: {
+      ...DEFAULT_PEN_CONFIG,
+      presetId: 'sakura-sello',
+      style: 'sumi',
+      inkPigment: 'magenta',
+      customColor: '#DB2777',
+      secondaryColor: '#F59E0B',
+      colorMode: 'degradado',
+      hueJitter: 18,
+      thicknessPx: 15,
+      opacity: 92,
+      tipShape: 'flor',
+      spacing: 52,
+      scatterPx: 4.5,
+      sizeJitter: 26,
+      angleMode: 'aleatorio',
+      echoTrail: 45,
+      trailGlow: 42,
+      sparkleTrail: 58,
+      sparkleShape: 'punto',
+      cursor: 'anillo',
+      cursorColorMode: 'secundario',
+    },
+  },
 ];
 
 export function clampNum(v: unknown, min: number, max: number, fallback: number): number {
@@ -795,16 +1117,27 @@ export function normalizePenConfig(partial?: Partial<PenConfig> | null): PenConf
   const size: PenSize = p.size === 'fino' || p.size === 'grueso' ? p.size : 'medio';
   const shade: PenShade = p.shade === 'tinta' || p.shade === 'gris' ? p.shade : 'negro';
   const cursor: PenCursor =
-    p.cursor === 'punto' || p.cursor === 'mira' || p.cursor === 'cruz' || p.cursor === 'ninguno'
+    p.cursor === 'lapiz' ||
+    p.cursor === 'punto' ||
+    p.cursor === 'mira' ||
+    p.cursor === 'cruz' ||
+    p.cursor === 'pluma' ||
+    p.cursor === 'anillo' ||
+    p.cursor === 'ninguno'
       ? p.cursor
       : 'pincel';
   const tipShape: PenTipShape =
+    p.tipShape === 'lapiz' ||
     p.tipShape === 'cincel' ||
     p.tipShape === 'cerdas' ||
     p.tipShape === 'aerosol' ||
     p.tipShape === 'cuadrado' ||
     p.tipShape === 'diamante' ||
-    p.tipShape === 'caligrafico'
+    p.tipShape === 'caligrafico' ||
+    p.tipShape === 'hoja' ||
+    p.tipShape === 'flor' ||
+    p.tipShape === 'estrella' ||
+    p.tipShape === 'corazon'
       ? p.tipShape
       : 'redondo';
   const validNamedPigment = PEN_COLOR_PALETTE.find((item) => item.id === p.inkPigment);
@@ -823,9 +1156,30 @@ export function normalizePenConfig(partial?: Partial<PenConfig> | null): PenConf
     ? p.secondaryColor.toUpperCase()
     : DEFAULT_PEN_CONFIG.secondaryColor;
   const colorMode: PenColorMode =
-    p.colorMode === 'degradado' || p.colorMode === 'bicolor' || p.colorMode === 'arcoiris'
+    p.colorMode === 'degradado' ||
+    p.colorMode === 'bicolor' ||
+    p.colorMode === 'arcoiris' ||
+    p.colorMode === 'velocidad' ||
+    p.colorMode === 'presion' ||
+    p.colorMode === 'angulo'
       ? p.colorMode
       : 'solido';
+  const sparkleShape: PenSparkleShape =
+    p.sparkleShape === 'estrella' ||
+    p.sparkleShape === 'punto' ||
+    p.sparkleShape === 'diamante'
+      ? p.sparkleShape
+      : 'cruz';
+  const cursorColorMode: PenCursorColorMode =
+    p.cursorColorMode === 'secundario' || p.cursorColorMode === 'contraste'
+      ? p.cursorColorMode
+      : 'tinta';
+  const dryMedia: PenDryMedia =
+    p.dryMedia === 'grafito' || p.dryMedia === 'pastel' || p.dryMedia === 'rayado-cruz'
+      ? p.dryMedia
+      : 'ninguna';
+  const blendMode: PenBlendMode =
+    p.blendMode === 'multiply' || p.blendMode === 'lighter' ? p.blendMode : 'normal';
   const capStyle: PenCapStyle = p.capStyle === 'plano' ? 'plano' : 'redondo';
   const pressureCurve: PenPressureCurve =
     p.pressureCurve === 'lineal' || p.pressureCurve === 'firme' || p.pressureCurve === 'ligera'
@@ -872,11 +1226,21 @@ export function normalizePenConfig(partial?: Partial<PenConfig> | null): PenConf
     opacity: clampNum(p.opacity, 10, 100, DEFAULT_PEN_CONFIG.opacity),
     flow: clampNum(p.flow, 15, 100, DEFAULT_PEN_CONFIG.flow),
     spacing: clampNum(p.spacing, 4, 120, DEFAULT_PEN_CONFIG.spacing),
-    stabilizer: clampNum(p.stabilizer, 0, 10, DEFAULT_PEN_CONFIG.stabilizer),
+    stabilizer: clampNum(
+      typeof p.stabilizer === 'number' && Number.isFinite(p.stabilizer) && p.stabilizer > 5
+        ? Math.round(p.stabilizer / 2)
+        : p.stabilizer,
+      0,
+      5,
+      DEFAULT_PEN_CONFIG.stabilizer
+    ),
     inkDarkness: clampNum(p.inkDarkness, 20, 100, fallbackDarkness),
+    hueJitter: clampNum(p.hueJitter, 0, 100, DEFAULT_PEN_CONFIG.hueJitter),
     pressureCurve,
     taperStart: clampNum(p.taperStart, 0, 100, DEFAULT_PEN_CONFIG.taperStart),
     taperEnd: clampNum(p.taperEnd, 0, 100, DEFAULT_PEN_CONFIG.taperEnd),
+    startDrop: clampNum(p.startDrop, 0, 100, DEFAULT_PEN_CONFIG.startDrop),
+    tailFlick: clampNum(p.tailFlick, 0, 100, DEFAULT_PEN_CONFIG.tailFlick),
     velocityWidth: clampNum(p.velocityWidth, -100, 100, DEFAULT_PEN_CONFIG.velocityWidth),
     velocityOpacity: clampNum(p.velocityOpacity, 0, 100, DEFAULT_PEN_CONFIG.velocityOpacity),
     pressureSensitivity: clampNum(
@@ -891,6 +1255,8 @@ export function normalizePenConfig(partial?: Partial<PenConfig> | null): PenConf
     nibRoundness: clampNum(p.nibRoundness, 15, 100, DEFAULT_PEN_CONFIG.nibRoundness),
     tipShape,
     paperTexture,
+    dryMedia,
+    toothScale: clampNum(p.toothScale, 50, 200, DEFAULT_PEN_CONFIG.toothScale),
     textureStrength: clampNum(p.textureStrength, 0, 100, DEFAULT_PEN_CONFIG.textureStrength),
     bristleGrain: clampNum(p.bristleGrain, 0, 100, DEFAULT_PEN_CONFIG.bristleGrain),
     scatterPx: clampNum(p.scatterPx, 0, 24, DEFAULT_PEN_CONFIG.scatterPx),
@@ -906,7 +1272,14 @@ export function normalizePenConfig(partial?: Partial<PenConfig> | null): PenConf
     shadowOffsetPx: clampNum(p.shadowOffsetPx, 0, 12, DEFAULT_PEN_CONFIG.shadowOffsetPx),
     shadowOpacity: clampNum(p.shadowOpacity, 0, 80, DEFAULT_PEN_CONFIG.shadowOpacity),
     sparkleTrail: clampNum(p.sparkleTrail, 0, 100, DEFAULT_PEN_CONFIG.sparkleTrail),
+    sparkleShape,
+    paperBleed: clampNum(p.paperBleed, 0, 100, DEFAULT_PEN_CONFIG.paperBleed),
+    wetEdge: clampNum(p.wetEdge, 0, 100, DEFAULT_PEN_CONFIG.wetEdge),
+    blendMode,
+    echoTrail: clampNum(p.echoTrail, 0, 100, DEFAULT_PEN_CONFIG.echoTrail),
+    trailGlow: clampNum(p.trailGlow, 0, 100, DEFAULT_PEN_CONFIG.trailGlow),
     cursorScale: clampNum(p.cursorScale, 50, 200, DEFAULT_PEN_CONFIG.cursorScale),
+    cursorColorMode,
     trailFadeMs: clampNum(p.trailFadeMs, 180, 1200, DEFAULT_PEN_CONFIG.trailFadeMs),
     bloomIntensity: clampNum(p.bloomIntensity, 0, 150, DEFAULT_PEN_CONFIG.bloomIntensity),
     hitBurstStyle,
@@ -918,6 +1291,7 @@ export interface PlayModifiers {
   inkTrailMode: InkTrailMode;
   corridorWidthScale: CorridorWidthScale;
   drawFreePosition: boolean;
+  previewNextStroke: boolean;
   sfxEnabled: boolean;
   assistsEnabled: boolean;
   autoPlay: boolean;
@@ -942,9 +1316,34 @@ export function getDifficultyLabel(difficulty?: LevelDifficulty): string {
   return found ? found.label : 'Normal';
 }
 
+export type LevelAmbientEffect = 'none' | 'ink-dust' | 'petals' | 'rain' | 'embers';
+export type LevelPaperTint = 'default' | 'warm' | 'washi' | 'aged' | 'slate';
+
+export interface BgDimZone {
+  id: string;
+  startTime: number;
+  endTime: number;
+  dim: number; // 0..90 (%)
+  color?: string; // Hex tint color (default '#0A0908')
+}
+
+export interface PenChangeZone {
+  id: string;
+  time: number; // Song second when brush switches
+  pen: PenConfig;
+  label?: string;
+}
+
+export interface VideoOnlyZone {
+  id: string;
+  startTime: number;
+  endTime: number;
+}
+
 export interface LevelRecord {
   id: string;
   title: string;
+  songArtist?: string;
   author?: string;
   difficulty?: LevelDifficulty;
   coverImage?: string;
@@ -952,6 +1351,19 @@ export interface LevelRecord {
   videoFileName?: string;
   videoOpacity?: number; // 15..85 (%)
   videoMuted?: boolean;
+  suggestedPen?: PenConfig;
+  suggestedPenLabel?: string;
+  ambientEffect?: LevelAmbientEffect;
+  ambientIntensity?: number; // 10..80 (%)
+  paperTint?: LevelPaperTint;
+  subtleVignette?: boolean;
+  subtleBeatPulse?: boolean;
+  leadInSec?: number; // 0..5 seconds before song starts
+  showCountdown?: boolean; // Whether to display pre-song countdown numbers (default true)
+  bgDimZones?: BgDimZone[];
+  penChangeZones?: PenChangeZone[];
+  videoOnlyZones?: VideoOnlyZone[];
+  minimalPlayUi?: boolean;
   mode: GameMode;
   duration: number;
   bpm: number;
@@ -984,6 +1396,7 @@ export interface VideoFileRecord {
 export interface PlayResult {
   levelId: string;
   levelTitle: string;
+  songArtist?: string;
   author?: string;
   difficulty?: LevelDifficulty;
   coverImage?: string;

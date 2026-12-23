@@ -1,5 +1,17 @@
+import { translateText } from './i18n';
 import { getLevelVideo, getLevelWithAudio, listLevels, saveLevel } from './storage';
-import type { AudioFileRecord, LevelRecord, VideoFileRecord } from '../types/game';
+import {
+  normalizeFlickEvents,
+  normalizePenConfig,
+  type AudioFileRecord,
+  type BgDimZone,
+  type LevelAmbientEffect,
+  type LevelPaperTint,
+  type LevelRecord,
+  type PenChangeZone,
+  type VideoFileRecord,
+  type VideoOnlyZone,
+} from '../types/game';
 
 interface ExportedLevelEntry {
   level: LevelRecord;
@@ -170,7 +182,12 @@ export async function importSumiBeatFile(file: File): Promise<LevelRecord[]> {
   try {
     parsed = JSON.parse(text) as AnyExportFile;
   } catch {
-    throw new Error('File does not have a valid InkBeat JSON format.');
+    throw new Error(
+      translateText(
+        'File does not have a valid InkBeat JSON format.',
+        'El archivo no tiene un formato JSON válido de InkBeat.'
+      )
+    );
   }
 
   let entries: ExportedLevelEntry[] = [];
@@ -179,11 +196,21 @@ export async function importSumiBeatFile(file: File): Promise<LevelRecord[]> {
   } else if (parsed.format === 'sumibeat-bundle' && Array.isArray(parsed.entries)) {
     entries = parsed.entries.filter(isValidEntry);
   } else {
-    throw new Error('The selected file is not an exported InkBeat level or bundle.');
+    throw new Error(
+      translateText(
+        'The selected file is not an exported InkBeat level or bundle.',
+        'El archivo seleccionado no es un nivel o paquete exportado de InkBeat.'
+      )
+    );
   }
 
   if (entries.length === 0) {
-    throw new Error('No valid levels found inside the file.');
+    throw new Error(
+      translateText(
+        'No valid levels found inside the file.',
+        'No se encontraron niveles válidos dentro del archivo.'
+      )
+    );
   }
 
   const imported: LevelRecord[] = [];
@@ -202,12 +229,115 @@ export async function importSumiBeatFile(file: File): Promise<LevelRecord[]> {
       };
     }
 
+    const rawAmbient = item.level.ambientEffect;
+    const ambientEffect: LevelAmbientEffect =
+      rawAmbient === 'ink-dust' ||
+      rawAmbient === 'petals' ||
+      rawAmbient === 'rain' ||
+      rawAmbient === 'embers'
+        ? rawAmbient
+        : 'none';
+    const rawTint = item.level.paperTint;
+    const paperTint: LevelPaperTint =
+      rawTint === 'warm' ||
+      rawTint === 'washi' ||
+      rawTint === 'aged' ||
+      rawTint === 'slate'
+        ? rawTint
+        : 'default';
+
     const levelRecord: LevelRecord = {
       ...item.level,
       id: newId,
+      songArtist:
+        typeof item.level.songArtist === 'string'
+          ? item.level.songArtist.trim().slice(0, 64) || undefined
+          : undefined,
       hasBackgroundVideo: Boolean(videoRecord),
       videoFileName: videoRecord ? videoRecord.fileName : undefined,
-      directionEvents: Array.isArray(item.level.directionEvents) ? item.level.directionEvents : [],
+      suggestedPen: item.level.suggestedPen
+        ? normalizePenConfig(item.level.suggestedPen)
+        : undefined,
+      suggestedPenLabel:
+        typeof item.level.suggestedPenLabel === 'string'
+          ? item.level.suggestedPenLabel.trim().slice(0, 48) || undefined
+          : undefined,
+      ambientEffect,
+      ambientIntensity:
+        typeof item.level.ambientIntensity === 'number'
+          ? Math.max(10, Math.min(80, Math.round(item.level.ambientIntensity)))
+          : 35,
+      paperTint,
+      subtleVignette: Boolean(item.level.subtleVignette),
+      subtleBeatPulse: Boolean(item.level.subtleBeatPulse),
+      leadInSec:
+        typeof item.level.leadInSec === 'number' && item.level.leadInSec >= 1
+          ? Math.min(5, Math.round(item.level.leadInSec))
+          : 2,
+      showCountdown: false,
+      bgDimZones: Array.isArray(item.level.bgDimZones)
+        ? item.level.bgDimZones
+            .filter(
+              (z): z is BgDimZone =>
+                Boolean(z) &&
+                typeof z.startTime === 'number' &&
+                typeof z.endTime === 'number' &&
+                typeof z.dim === 'number'
+            )
+            .map((z) => {
+              const startTime = Math.max(0, Math.round(z.startTime * 100) / 100);
+              const endTime = Math.max(startTime + 0.2, Math.round(z.endTime * 100) / 100);
+              return {
+                id: typeof z.id === 'string' && z.id ? z.id : crypto.randomUUID(),
+                startTime,
+                endTime,
+                dim: Math.max(0, Math.min(90, Math.round(z.dim))),
+                ...(typeof z.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(z.color)
+                  ? { color: z.color.toUpperCase() }
+                  : {}),
+              };
+            })
+            .sort((a, b) => a.startTime - b.startTime)
+        : undefined,
+      penChangeZones: Array.isArray(item.level.penChangeZones)
+        ? item.level.penChangeZones
+            .filter(
+              (z): z is PenChangeZone =>
+                Boolean(z) && typeof z.time === 'number' && Boolean(z.pen)
+            )
+            .map((z) => ({
+              id: typeof z.id === 'string' && z.id ? z.id : crypto.randomUUID(),
+              time: Math.max(0, Math.round(z.time * 100) / 100),
+              pen: normalizePenConfig(z.pen),
+              ...(typeof z.label === 'string' && z.label.trim()
+                ? { label: z.label.trim().slice(0, 48) }
+                : {}),
+            }))
+            .sort((a, b) => a.time - b.time)
+        : undefined,
+      videoOnlyZones: Array.isArray(item.level.videoOnlyZones)
+        ? item.level.videoOnlyZones
+            .filter(
+              (z): z is VideoOnlyZone =>
+                Boolean(z) &&
+                typeof z.startTime === 'number' &&
+                typeof z.endTime === 'number'
+            )
+            .map((z) => {
+              const startTime = Math.max(0, Math.round(z.startTime * 100) / 100);
+              const endTime = Math.max(startTime + 0.2, Math.round(z.endTime * 100) / 100);
+              return {
+                id: typeof z.id === 'string' && z.id ? z.id : crypto.randomUUID(),
+                startTime,
+                endTime,
+              };
+            })
+            .sort((a, b) => a.startTime - b.startTime)
+        : undefined,
+      minimalPlayUi: Boolean(item.level.minimalPlayUi),
+      directionEvents: Array.isArray(item.level.directionEvents)
+        ? normalizeFlickEvents(item.level.directionEvents)
+        : [],
       drawStrokes: Array.isArray(item.level.drawStrokes) ? item.level.drawStrokes : [],
       bestScore: Number(item.level.bestScore) || 0,
       bestAccuracy: Number(item.level.bestAccuracy) || 0,

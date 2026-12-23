@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CreateLevelView } from './components/CreateLevelView';
+import { DeskHeader } from './components/DeskHeader';
+import { DeskMenuView } from './components/DeskMenuView';
 import { DirectionsEditor } from './components/DirectionsEditor';
 import { DirectionsPlayer } from './components/DirectionsPlayer';
 import { DrawEditor } from './components/DrawEditor';
@@ -10,6 +12,7 @@ import { PenStudio } from './components/PenStudio';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { ResultsView } from './components/ResultsView';
 import { BottomNav, TopBar } from './components/TopBar';
+import { useLanguage } from './lib/i18n';
 import {
   clearAllLevels,
   deleteLevel,
@@ -38,6 +41,19 @@ import {
 } from './types/game';
 
 const MODIFIERS_KEY = 'sumibeat-modifiers-v1';
+const MENU_STYLE_KEY = 'inkbeat-menu-style-v1';
+
+type MenuStyle = 'desk' | 'classic';
+
+function loadInitialMenuStyle(): MenuStyle {
+  try {
+    const raw = localStorage.getItem(MENU_STYLE_KEY);
+    if (raw === 'classic' || raw === 'desk') return raw;
+  } catch {
+    // Ignore storage read issues
+  }
+  return 'desk';
+}
 
 function loadInitialModifiers(): PlayModifiers {
   try {
@@ -58,6 +74,7 @@ function loadInitialModifiers(): PlayModifiers {
         inkTrailMode: parsed.inkTrailMode ?? 'fast-fade',
         corridorWidthScale: parsed.corridorWidthScale ?? 1.0,
         drawFreePosition: parsed.drawFreePosition ?? false,
+        previewNextStroke: parsed.previewNextStroke ?? false,
         sfxEnabled: parsed.sfxEnabled ?? true,
         assistsEnabled: parsed.assistsEnabled ?? true,
         autoPlay: parsed.autoPlay ?? false,
@@ -75,6 +92,7 @@ function loadInitialModifiers(): PlayModifiers {
     inkTrailMode: 'fast-fade',
     corridorWidthScale: 1.0,
     drawFreePosition: false,
+    previewNextStroke: false,
     sfxEnabled: true,
     assistsEnabled: true,
     autoPlay: false,
@@ -87,10 +105,21 @@ function loadInitialModifiers(): PlayModifiers {
 }
 
 export default function App() {
+  const { tr } = useLanguage();
   const [view, setView] = useState<AppView>('LIBRARY');
   const [levels, setLevels] = useState<LevelRecord[]>([]);
   const [isLoadingLibrary, setIsLoadingLibrary] = useState(true);
   const [modifiers, setModifiers] = useState<PlayModifiers>(loadInitialModifiers);
+  const [menuStyle, setMenuStyle] = useState<MenuStyle>(loadInitialMenuStyle);
+
+  const handleChangeMenuStyle = (next: MenuStyle) => {
+    setMenuStyle(next);
+    try {
+      localStorage.setItem(MENU_STYLE_KEY, next);
+    } catch {
+      // Ignore storage write issues
+    }
+  };
 
   const [activeSession, setActiveSession] = useState<{
     level: LevelRecord;
@@ -107,11 +136,16 @@ export default function App() {
       const all = await listLevels();
       setLevels(all);
     } catch {
-      setLoadError('Could not access local level storage.');
+      setLoadError(
+        tr(
+          'Could not access local level storage.',
+          'No se pudo acceder al almacenamiento local de niveles.'
+        )
+      );
     } finally {
       setIsLoadingLibrary(false);
     }
-  }, []);
+  }, [tr]);
 
   useEffect(() => {
     void refreshLibrary();
@@ -145,7 +179,12 @@ export default function App() {
       getLevelVideo(level.id),
     ]);
     if (!full) {
-      setLoadError('Local audio file not found for this level.');
+      setLoadError(
+        tr(
+          'Local audio file not found for this level.',
+          'No se encontró el archivo de audio local para este nivel.'
+        )
+      );
       return;
     }
     setActiveSession({ level: full.level, audioData: full.audio.data, video });
@@ -218,7 +257,12 @@ export default function App() {
     setLoadError(null);
     const ok = await exportSingleLevel(levelId, overrideLevel);
     if (!ok) {
-      setLoadError('Could not export this level because its local audio track is missing.');
+      setLoadError(
+        tr(
+          'Could not export this level because its local audio track is missing.',
+          'No se pudo exportar este nivel porque falta su pista de audio local.'
+        )
+      );
     }
   };
 
@@ -246,6 +290,8 @@ export default function App() {
         level={activeSession.level}
         audioData={activeSession.audioData}
         initialPeaks={activeSession.peaks}
+        theme={menuStyle}
+        activePenConfig={modifiers.penConfig}
         onSave={handleSaveEditedLevel}
         onExport={(updated) => handleExportLevel(updated.id, updated)}
         onTestPlay={handleTestPlayFromEditor}
@@ -260,6 +306,8 @@ export default function App() {
         level={activeSession.level}
         audioData={activeSession.audioData}
         initialPeaks={activeSession.peaks}
+        theme={menuStyle}
+        activePenConfig={modifiers.penConfig}
         onSave={handleSaveEditedLevel}
         onExport={(updated) => handleExportLevel(updated.id, updated)}
         onTestPlay={handleTestPlayFromEditor}
@@ -276,6 +324,7 @@ export default function App() {
           audioData={activeSession.audioData}
           videoData={activeSession.video}
           modifiers={modifiers}
+          theme={menuStyle}
           onChangeModifiers={handleChangeModifiers}
           onComplete={(res) => void handlePlayComplete(res)}
           onExit={() => setView('LIBRARY')}
@@ -289,10 +338,118 @@ export default function App() {
         audioData={activeSession.audioData}
         videoData={activeSession.video}
         modifiers={modifiers}
+        theme={menuStyle}
         onChangeModifiers={handleChangeModifiers}
         onComplete={(res) => void handlePlayComplete(res)}
         onExit={() => setView('LIBRARY')}
       />
+    );
+  }
+
+  if (menuStyle === 'desk') {
+    if (view === 'LIBRARY') {
+      return (
+        <div className="desk-mode">
+          <DeskMenuView
+            levels={levels}
+            isLoading={isLoadingLibrary}
+            loadError={loadError}
+            modifiers={modifiers}
+            onChangeModifiers={handleChangeModifiers}
+            onSwitchToClassic={() => handleChangeMenuStyle('classic')}
+            onCreateNew={() => {
+              setLoadError(null);
+              setView('CREATE');
+            }}
+            onOpenGuide={() => setView('GUIDE')}
+            onOpenPenStudio={() => setView('PEN_STUDIO')}
+            onPlayLevel={(lvl) => void openLevelFor(lvl, 'play')}
+            onEditLevel={(lvl) => void openLevelFor(lvl, 'edit')}
+            onUpdateLevel={handleSaveLevelFromLibrary}
+            onDuplicateLevel={(id) => void handleDuplicate(id)}
+            onExportLevel={(id) => void handleExportLevel(id)}
+            onExportAllLevels={handleExportAll}
+            onImportFile={handleImportFile}
+            onDeleteLevel={(id) => void handleDelete(id)}
+            onClearAllLevels={() => void handleClearAllLevels()}
+          />
+          <OfflineIndicator />
+        </div>
+      );
+    }
+
+    return (
+      <div className="desk-surface desk-mode min-h-[100dvh] w-full overflow-x-clip px-4 py-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-7 sm:py-7 lg:px-10 lg:py-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+          <DeskHeader
+            onBackToMenu={() => {
+              setLoadError(null);
+              setView('LIBRARY');
+            }}
+          />
+
+          {loadError && (
+            <div
+              role="status"
+              className="paper-sheet ink-sketch-box max-w-md px-4 py-2.5 text-[15px] font-medium text-[#171513]"
+            >
+              {loadError}
+            </div>
+          )}
+
+          {view === 'PEN_STUDIO' && (
+            <PenStudio
+              variant="page"
+              theme="desk"
+              penConfig={modifiers.penConfig}
+              inkTrailMode={modifiers.inkTrailMode}
+              onChangePenConfig={(penConfig) =>
+                handleChangeModifiers({ ...modifiers, penConfig })
+              }
+              onChangeInkTrailMode={(inkTrailMode) =>
+                handleChangeModifiers({ ...modifiers, inkTrailMode })
+              }
+              onClose={() => setView('LIBRARY')}
+            />
+          )}
+
+          {view === 'CREATE' && (
+            <CreateLevelView
+              theme="desk"
+              onCancel={() => setView('LIBRARY')}
+              onCreated={handleCreatedLevel}
+            />
+          )}
+
+          {view === 'GUIDE' && (
+            <GuideView
+              theme="desk"
+              onCreateNew={() => setView('CREATE')}
+              onBack={() => setView('LIBRARY')}
+            />
+          )}
+
+          {view === 'RESULTS' && lastResult && activeSession && (
+            <ResultsView
+              theme="desk"
+              result={lastResult}
+              onRetry={() => setView('PLAYING')}
+              onEdit={() =>
+                setView(
+                  activeSession.level.mode === 'directions'
+                    ? 'EDITOR_DIRECTIONS'
+                    : 'EDITOR_DRAW'
+                )
+              }
+              onExport={() =>
+                void handleExportLevel(activeSession.level.id, activeSession.level)
+              }
+              onBackToLibrary={() => setView('LIBRARY')}
+            />
+          )}
+        </div>
+        <OfflineIndicator />
+      </div>
     );
   }
 
@@ -323,6 +480,7 @@ export default function App() {
           isLoading={isLoadingLibrary}
           modifiers={modifiers}
           onChangeModifiers={handleChangeModifiers}
+          onSwitchToDesk={() => handleChangeMenuStyle('desk')}
           onCreateNew={() => setView('CREATE')}
           onOpenGuide={() => setView('GUIDE')}
           onOpenPenStudio={() => setView('PEN_STUDIO')}
