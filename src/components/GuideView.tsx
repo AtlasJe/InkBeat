@@ -23,7 +23,8 @@ interface GuideViewProps {
   onBack: () => void;
 }
 
-type DirLessonIndex = 0 | 1 | 2 | 3 | 4;
+type DirPlayableLessonIndex = 0 | 1 | 2 | 3 | 4 | 5;
+type DirLessonIndex = DirPlayableLessonIndex | 6;
 
 interface TimedBeatNote {
   id: number;
@@ -31,6 +32,11 @@ interface TimedBeatNote {
   targetOffsetMs: number;
   resolved: boolean;
 }
+
+const CATCH_SEQUENCE: Array<{ direction: DirectionIndex; offsetMs: number }> = [
+  { direction: 2, offsetMs: 1200 },
+  { direction: 3, offsetMs: 2450 },
+];
 
 const TIMED_SEQUENCE: Array<{ direction: DirectionIndex; offsetMs: number }> = [
   { direction: 0, offsetMs: 1100 },
@@ -56,8 +62,8 @@ export function GuideView({ theme = 'classic', onCreateNew, onBack }: GuideViewP
       n: '02',
       title: tr('Select mode', 'Elige modo'),
       desc: tr(
-        '8 Directions (swipe) or Real-time Draw.',
-        '8 Direcciones (deslizar) o Dibujo en tiempo real.'
+        '8 Directions (swipe, catch & stretch) or Real-time Draw.',
+        '8 Direcciones (deslizar, mantener y estirar) o Dibujo en tiempo real.'
       ),
     },
     {
@@ -170,6 +176,24 @@ export function GuideView({ theme = 'classic', onCreateNew, onBack }: GuideViewP
               </li>
               <li className="border-t border-[#171513]/12 pt-2.5">
                 <strong className="font-semibold">
+                  {tr('Catch notes (Diamond):', 'Notas de mantener (Rombo):')}
+                </strong>{' '}
+                {tr(
+                  'rest your finger or stylus inside the highlighted crimson sector when the diamond arrives — no swipe needed.',
+                  'apoya y mantén tu dedo o stylus dentro del sector rojo iluminado cuando llegue el rombo, sin deslizar.'
+                )}
+              </li>
+              <li className="border-t border-[#171513]/12 pt-2.5">
+                <strong className="font-semibold">
+                  {tr('Stretch notes (Follow tip):', 'Notas de estirar (Sigue la punta):')}
+                </strong>{' '}
+                {tr(
+                  'press the inner start ring and slowly track the moving crimson arrow tip out to the edge; waiting only at the end will miss.',
+                  'pulsa la base interior y acompaña despacio la punta roja hasta el borde; quedarte solo al final contará como fallo.'
+                )}
+              </li>
+              <li className="border-t border-[#171513]/12 pt-2.5">
+                <strong className="font-semibold">
                   {tr('Stacked arrows (×2, ×3):', 'Flechas apiladas (×2, ×3):')}
                 </strong>{' '}
                 {tr(
@@ -179,11 +203,11 @@ export function GuideView({ theme = 'classic', onCreateNew, onBack }: GuideViewP
               </li>
               <li className="border-t border-[#171513]/12 pt-2.5">
                 <strong className="font-semibold">
-                  {tr('Full visual editor:', 'Editor visual completo:')}
+                  {tr('Full visual & chart editor:', 'Editor visual y de nivel:')}
                 </strong>{' '}
                 {tr(
-                  'place arrows on the waveform, adjust timings down to the millisecond, use BPM grid snapping, or record live using the direction pad.',
-                  'coloca flechas sobre la forma de onda, ajusta tiempos al milisegundo, usa ajuste a cuadrícula BPM o graba en vivo con el pad direccional.'
+                  'switch cleanly between charting notes on the waveform (with BPM grid & live pad recording) and painting visual darkening sections.',
+                  'alterna fácil entre chartear notas sobre la onda (con cuadrícula BPM y pad en vivo) y personalizar efectos visuales por secciones.'
                 )}
               </li>
             </ul>
@@ -335,6 +359,24 @@ export function GuideView({ theme = 'classic', onCreateNew, onBack }: GuideViewP
             </li>
             <li className="border-t border-[#F0F0F0] pt-2.5">
               <strong className="font-semibold">
+                {tr('Catch notes (Diamond):', 'Notas de mantener (Rombo):')}
+              </strong>{' '}
+              {tr(
+                'rest your finger or stylus inside the highlighted crimson sector when the diamond arrives — no swipe needed.',
+                'apoya y mantén tu dedo o stylus dentro del sector rojo iluminado cuando llegue el rombo, sin deslizar.'
+              )}
+            </li>
+            <li className="border-t border-[#F0F0F0] pt-2.5">
+              <strong className="font-semibold">
+                {tr('Stretch notes (Follow tip):', 'Notas de estirar (Sigue la punta):')}
+              </strong>{' '}
+              {tr(
+                'press the inner start ring and slowly track the moving crimson arrow tip out to the edge; waiting only at the end will miss.',
+                'pulsa la base interior y acompaña despacio la punta roja hasta el borde; quedarte solo al final contará como fallo.'
+              )}
+            </li>
+            <li className="border-t border-[#F0F0F0] pt-2.5">
+              <strong className="font-semibold">
                 {tr('Stacked arrows (×2, ×3):', 'Flechas apiladas (×2, ×3):')}
               </strong>{' '}
               {tr(
@@ -344,11 +386,11 @@ export function GuideView({ theme = 'classic', onCreateNew, onBack }: GuideViewP
             </li>
             <li className="border-t border-[#F0F0F0] pt-2.5">
               <strong className="font-semibold">
-                {tr('Full visual editor:', 'Editor visual completo:')}
+                {tr('Full visual & chart editor:', 'Editor visual y de nivel:')}
               </strong>{' '}
               {tr(
-                'place arrows on the waveform, adjust timings down to the millisecond, use BPM grid snapping, or record live using the direction pad.',
-                'coloca flechas sobre la forma de onda, ajusta tiempos al milisegundo, usa ajuste a cuadrícula BPM o graba en vivo con el pad direccional.'
+                'switch cleanly between charting notes on the waveform (with BPM grid & live pad recording) and painting visual darkening sections.',
+                'alterna fácil entre chartear notas sobre la onda (con cuadrícula BPM y pad en vivo) y personalizar efectos visuales por secciones.'
               )}
             </li>
           </ul>
@@ -440,8 +482,9 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
   const sfxRef = useRef<AudioEngine | null>(null);
 
   const [lesson, setLesson] = useState<DirLessonIndex>(0);
-  const [completedLessons, setCompletedLessons] = useState<Set<0 | 1 | 2 | 3>>(() => new Set());
+  const [completedLessons, setCompletedLessons] = useState<Set<DirPlayableLessonIndex>>(() => new Set());
   const [stackHits, setStackHits] = useState(0);
+  const [catchHits, setCatchHits] = useState(0);
   const [timedHits, setTimedHits] = useState(0);
   const [showDemo, setShowDemo] = useState(false);
 
@@ -449,8 +492,40 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
   lessonRef.current = lesson;
   const stackHitsRef = useRef(stackHits);
   stackHitsRef.current = stackHits;
+  const catchHitsRef = useRef(catchHits);
+  catchHitsRef.current = catchHits;
+  const timedHitsRef = useRef(timedHits);
+  timedHitsRef.current = timedHits;
   const showDemoRef = useRef(showDemo);
   showDemoRef.current = showDemo;
+
+  const catchRunRef = useRef<{
+    startedAtMs: number;
+    notes: TimedBeatNote[];
+  }>({
+    startedAtMs: 0,
+    notes: [],
+  });
+
+  const stretchRef = useRef<{
+    active: boolean;
+    startedAtMs: number;
+    trackedMs: number;
+    minProj: number;
+    maxProj: number;
+    lastMs: number;
+    trackingNow: boolean;
+    warnedJumpEnd: boolean;
+  }>({
+    active: false,
+    startedAtMs: 0,
+    trackedMs: 0,
+    minProj: Infinity,
+    maxProj: -Infinity,
+    lastMs: 0,
+    trackingNow: false,
+    warnedJumpEnd: false,
+  });
 
   const timedRunRef = useRef<{
     startedAtMs: number;
@@ -470,6 +545,8 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
     isDown: false,
     downX: 0,
     downY: 0,
+    curX: 0,
+    curY: 0,
     liveDir: null as DirectionIndex | null,
   });
 
@@ -478,6 +555,33 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
     sfxRef.current = engine;
     return () => engine.dispose();
   }, []);
+
+  const startCatchSequence = () => {
+    catchRunRef.current = {
+      startedAtMs: performance.now(),
+      notes: CATCH_SEQUENCE.map((item, idx) => ({
+        id: idx,
+        direction: item.direction,
+        targetOffsetMs: item.offsetMs,
+        resolved: false,
+      })),
+    };
+    setCatchHits(0);
+    catchHitsRef.current = 0;
+  };
+
+  const resetStretchState = () => {
+    stretchRef.current = {
+      active: false,
+      startedAtMs: 0,
+      trackedMs: 0,
+      minProj: Infinity,
+      maxProj: -Infinity,
+      lastMs: 0,
+      trackingNow: false,
+      warnedJumpEnd: false,
+    };
+  };
 
   const startTimedSequence = () => {
     timedRunRef.current = {
@@ -490,9 +594,10 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
       })),
     };
     setTimedHits(0);
+    timedHitsRef.current = 0;
   };
 
-  const markLessonCompleted = (doneId: 0 | 1 | 2 | 3) => {
+  const markLessonCompleted = (doneId: DirPlayableLessonIndex) => {
     setCompletedLessons((prev) => {
       if (prev.has(doneId)) return prev;
       const next = new Set(prev);
@@ -506,12 +611,19 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
       setCompletedLessons(new Set());
     }
     setLesson(target);
+    lessonRef.current = target;
     setStackHits(0);
+    stackHitsRef.current = 0;
+    setCatchHits(0);
+    catchHitsRef.current = 0;
     setShowDemo(false);
+    resetStretchState();
     feedbackRef.current = null;
     inkRef.current.clear();
     fxRef.current.clear();
     if (target === 3) {
+      startCatchSequence();
+    } else if (target === 5) {
       startTimedSequence();
     }
   };
@@ -526,8 +638,18 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
             ? tr('One more! Quickly swipe right (→) again.', '¡Una más! Desliza rápido hacia la derecha (→) de nuevo.')
             : tr('Lesson 3: 2 stacked arrows (×2). Swipe right (→) twice in succession.', 'Lección 3: 2 flechas apiladas (×2). Desliza a la derecha (→) dos veces seguidas.')
           : lesson === 3
-            ? tr('Lesson 4: Swipe in each direction right as the ring reaches the compass edge.', 'Lección 4: Desliza en cada dirección justo cuando el anillo toca el borde.')
-            : tr('All 8 Directions lessons completed!', '¡Completaste todas las lecciones de 8 Direcciones!');
+            ? tr(
+                'Lesson 4 (Catch): No swipe! Hold your finger/stylus inside the highlighted crimson sector (→ then ↘) as each diamond arrives.',
+                'Lección 4 (Mantener): ¡Sin deslizar! Mantén tu dedo o stylus dentro del sector rojo (→ y luego ↘) cuando llegue cada rombo.'
+              )
+            : lesson === 4
+              ? tr(
+                  'Lesson 5 (Stretch): Press the inner start point (→) and slowly follow the moving tip to the rim. Waiting at the end will miss!',
+                  'Lección 5 (Estirar): Pulsa en la base interior (→) y sigue despacio la punta en movimiento hasta el borde. ¡Quedarse al final falla!'
+                )
+              : lesson === 5
+                ? tr('Lesson 6: Swipe in each direction right as the ring reaches the compass edge.', 'Lección 6: Desliza en cada dirección justo cuando el anillo toca el borde.')
+                : tr('All 8 Directions lessons completed!', '¡Completaste todas las lecciones de 8 Direcciones!');
 
   useEffect(() => {
     let raf = 0;
@@ -599,12 +721,145 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
             const curLesson = lessonRef.current;
             const p = ptrRef.current;
 
-            // Highlight target sector in static lessons (0, 1, 2) or active timed note (3)
+            // Highlight target sector in static lessons (0, 1, 2, 4) or active timed/catch note (3, 5)
             let activeHighlightDir: DirectionIndex | null =
-              curLesson === 0 ? 0 : curLesson === 1 ? 1 : curLesson === 2 ? 2 : null;
+              curLesson === 0 ? 0 : curLesson === 1 ? 1 : curLesson === 2 || curLesson === 4 ? 2 : null;
             let primaryTimedDt: number | null = null;
+            let primaryCatchDt: number | null = null;
 
             if (curLesson === 3) {
+              const run = catchRunRef.current;
+              const elapsed = nowMs - run.startedAtMs;
+              const distFromCenter = Math.hypot(p.curX - cx, p.curY - cy);
+              const ptrAngle = Math.atan2(p.curY - cy, p.curX - cx);
+              const ptrSector =
+                distFromCenter >= compassR * 0.18 ? vectorToDirection(p.curX - cx, p.curY - cy) : null;
+
+              for (const n of run.notes) {
+                if (n.resolved) continue;
+                const targetMeta = DIRECTIONS[n.direction];
+                const inSector =
+                  p.isDown &&
+                  distFromCenter >= compassR * 0.18 &&
+                  (ptrSector === n.direction || angularDiffRad(ptrAngle, targetMeta.angleRad) <= 0.62);
+                if (inSector && elapsed >= n.targetOffsetMs - 90 && elapsed <= n.targetOffsetMs + 280) {
+                  n.resolved = true;
+                  const dtAbs = Math.abs(elapsed - n.targetOffsetMs);
+                  const grade = dtAbs <= 160 ? 'perfect' : 'good';
+                  const tx = cx + targetMeta.dx * compassR * 0.88;
+                  const ty = cy + targetMeta.dy * compassR * 0.88;
+                  fxRef.current.triggerBurst(tx, ty, grade, nowMs);
+                  sfxRef.current?.playSfx(grade);
+                  feedbackRef.current = {
+                    text:
+                      grade === 'perfect'
+                        ? langRef.current === 'es'
+                          ? 'Perfecto'
+                          : 'Perfect'
+                        : langRef.current === 'es'
+                          ? 'Bien'
+                          : 'Good',
+                    tone: 'good',
+                    createdAtMs: nowMs,
+                  };
+                  const nextCatch = catchHitsRef.current + 1;
+                  catchHitsRef.current = nextCatch;
+                  setCatchHits(nextCatch);
+                  if (nextCatch >= CATCH_SEQUENCE.length) {
+                    markLessonCompleted(3);
+                    selectLesson(4);
+                  }
+                  continue;
+                }
+                if (elapsed > n.targetOffsetMs + MISS_MS) {
+                  n.resolved = true;
+                  feedbackRef.current = {
+                    text: langRef.current === 'es' ? 'Sin mantener' : 'Not held',
+                    subtext: langRef.current === 'es' ? 'Apoya dentro del sector' : 'Rest inside sector',
+                    tone: 'miss',
+                    createdAtMs: nowMs,
+                  };
+                  sfxRef.current?.playSfx('miss');
+                }
+              }
+
+              const nextPending = run.notes.find((n) => !n.resolved);
+              if (nextPending) {
+                activeHighlightDir = nextPending.direction;
+                primaryCatchDt = nextPending.targetOffsetMs - elapsed;
+              } else if (
+                lessonRef.current === 3 &&
+                elapsed > (CATCH_SEQUENCE[CATCH_SEQUENCE.length - 1]?.offsetMs ?? 0) + 550
+              ) {
+                startCatchSequence();
+              }
+            } else if (curLesson === 4) {
+              const STRETCH_DUR_MS = 1350;
+              const stretch = stretchRef.current;
+              const dir = DIRECTIONS[2];
+              if (stretch.active) {
+                const stretchP = Math.max(0, Math.min(1, (nowMs - stretch.startedAtMs) / STRETCH_DUR_MS));
+                const expectedTipNorm = 0.348 + 0.592 * stretchP;
+                const dtMs = Math.min(50, Math.max(0, nowMs - stretch.lastMs));
+                stretch.lastMs = nowMs;
+
+                if (p.isDown) {
+                  const radius = Math.max(40, compassR);
+                  const relX = p.curX - cx;
+                  const relY = p.curY - cy;
+                  const alongNorm = (relX * dir.dx + relY * dir.dy) / radius;
+                  const perpNorm = Math.abs(-relX * dir.dy + relY * dir.dx) / radius;
+
+                  if (perpNorm <= 0.36 && Math.abs(alongNorm - expectedTipNorm) <= 0.25) {
+                    stretch.trackingNow = true;
+                    stretch.trackedMs += dtMs;
+                    stretch.minProj = Math.min(stretch.minProj, alongNorm);
+                    stretch.maxProj = Math.max(stretch.maxProj, alongNorm);
+                  } else {
+                    stretch.trackingNow = false;
+                    if (!stretch.warnedJumpEnd && alongNorm > expectedTipNorm + 0.28 && stretchP < 0.72) {
+                      stretch.warnedJumpEnd = true;
+                      feedbackRef.current = {
+                        text: langRef.current === 'es' ? '¡Muy rápido!' : 'Too fast!',
+                        subtext: langRef.current === 'es' ? 'Sigue la punta despacio' : 'Follow the moving tip',
+                        tone: 'miss',
+                        createdAtMs: nowMs,
+                      };
+                    }
+                  }
+                } else {
+                  stretch.trackingNow = false;
+                }
+
+                if (stretchP >= 1) {
+                  const ratio = stretch.trackedMs / STRETCH_DUR_MS;
+                  const passed = ratio >= 0.5 && stretch.minProj <= 0.62 && stretch.maxProj >= 0.7;
+                  resetStretchState();
+                  const tipX = cx + dir.dx * compassR * 0.94;
+                  const tipY = cy + dir.dy * compassR * 0.94;
+                  if (passed) {
+                    fxRef.current.triggerBurst(tipX, tipY, 'perfect', nowMs);
+                    sfxRef.current?.playSfx('perfect');
+                    feedbackRef.current = {
+                      text: langRef.current === 'es' ? 'Perfecto' : 'Perfect',
+                      tone: 'good',
+                      createdAtMs: nowMs,
+                    };
+                    markLessonCompleted(4);
+                    selectLesson(5);
+                  } else {
+                    fxRef.current.triggerBurst(tipX, tipY, 'miss', nowMs);
+                    sfxRef.current?.playSfx('miss');
+                    feedbackRef.current = {
+                      text: langRef.current === 'es' ? '¡Sigue la punta!' : 'Follow the tip!',
+                      subtext: langRef.current === 'es' ? 'Acompaña del inicio al borde' : 'Track smoothly start to rim',
+                      tone: 'miss',
+                      createdAtMs: nowMs,
+                    };
+                  }
+                }
+              }
+            } else if (curLesson === 5) {
               const run = timedRunRef.current;
               const elapsed = nowMs - run.startedAtMs;
               for (const n of run.notes) {
@@ -624,7 +879,6 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
                 activeHighlightDir = nextPending.direction;
                 primaryTimedDt = nextPending.targetOffsetMs - elapsed;
               } else if (elapsed > (TIMED_SEQUENCE[TIMED_SEQUENCE.length - 1]?.offsetMs ?? 0) + 550) {
-                // Loop timed sequence cleanly if player hasn't hit all 4 yet
                 startTimedSequence();
               }
             }
@@ -859,6 +1113,189 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
                 drawGhostSwipe(ctx, cx, cy, compassR, dir.dx, dir.dy, (nowMs % 650) / 650, inkRgb, paperColor);
               }
             } else if (curLesson === 3) {
+              const catchAccent = desk ? '#9E2A2B' : '#B91C1C';
+              const catchRgb = desk ? '158, 42, 43' : '185, 28, 28';
+              const elapsed = nowMs - catchRunRef.current.startedAtMs;
+              const visible = catchRunRef.current.notes.filter(
+                (n) => !n.resolved && n.targetOffsetMs - elapsed <= APPROACH_MS && elapsed <= n.targetOffsetMs + MISS_MS
+              );
+
+              // Show ghost diamond target on upcoming sector so user knows where to rest
+              if (visible.length === 0 && activeHighlightDir !== null) {
+                const dir = DIRECTIONS[activeHighlightDir];
+                const tx = cx + dir.dx * compassR * 0.88;
+                const ty = cy + dir.dy * compassR * 0.88;
+                ctx.save();
+                ctx.translate(tx, ty);
+                ctx.rotate(Math.PI / 4);
+                ctx.fillStyle = paperColor;
+                ctx.strokeStyle = `rgba(${catchRgb}, 0.45)`;
+                ctx.lineWidth = 2;
+                ctx.fillRect(-12, -12, 24, 24);
+                ctx.strokeRect(-12, -12, 24, 24);
+                ctx.restore();
+                ctx.fillStyle = `rgba(${catchRgb}, 0.65)`;
+                ctx.font = '700 12px "DM Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dir.symbol, tx, ty + 0.5);
+              }
+
+              for (let i = visible.length - 1; i >= 0; i--) {
+                const n = visible[i];
+                const isFirst = i === 0;
+                const dt = n.targetOffsetMs - elapsed;
+                const dir = DIRECTIONS[n.direction];
+                const tx = cx + dir.dx * compassR * 0.88;
+                const ty = cy + dir.dy * compassR * 0.88;
+                const approachScale = 1 + Math.max(0, dt / APPROACH_MS) * 1.2;
+                const inBeat = dt <= 160;
+                const ringR = compassR * (1 + Math.max(-0.1, dt / APPROACH_MS) * 0.55);
+
+                if (isFirst) {
+                  drawPulseRing(ctx, cx, cy, ringR, catchRgb);
+                }
+
+                ctx.save();
+                ctx.translate(tx, ty);
+                ctx.rotate(Math.PI / 4);
+                ctx.strokeStyle = `rgba(${catchRgb}, ${isFirst ? '0.62' : '0.3'})`;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-13 * approachScale, -13 * approachScale, 26 * approachScale, 26 * approachScale);
+
+                ctx.fillStyle = inBeat ? catchAccent : paperColor;
+                ctx.strokeStyle = catchAccent;
+                ctx.lineWidth = isFirst ? 3 : 2;
+                ctx.fillRect(-12, -12, 24, 24);
+                ctx.strokeRect(-12, -12, 24, 24);
+                ctx.restore();
+
+                ctx.fillStyle = inBeat ? paperColor : catchAccent;
+                ctx.font = '700 12px "DM Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dir.symbol, tx, ty + 0.5);
+              }
+
+              if (primaryCatchDt !== null && primaryCatchDt <= 260) {
+                ctx.fillStyle = catchAccent;
+                ctx.font = desk ? '700 15px "Patrick Hand", sans-serif' : '700 11px "DM Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                  langRef.current === 'es' ? 'Mantén quieto' : 'Hold steady',
+                  cx,
+                  Math.max(18, cy - compassR - 36)
+                );
+              }
+
+              if (showDemoRef.current) {
+                drawGhostCatch(ctx, cx, cy, compassR, (nowMs % 2400) / 2400, catchRgb, paperColor);
+              }
+            } else if (curLesson === 4) {
+              const stretchAccent = desk ? '#9E2A2B' : '#B91C1C';
+              const stretchRgb = desk ? '158, 42, 43' : '185, 28, 28';
+              const dir = DIRECTIONS[2];
+              const STRETCH_DUR_MS = 1350;
+              const stretch = stretchRef.current;
+
+              const stretchP = stretch.active
+                ? Math.max(0, Math.min(1, (nowMs - stretch.startedAtMs) / STRETCH_DUR_MS))
+                : showDemoRef.current
+                  ? Math.min(1, ((nowMs % 1900) / 1350))
+                  : 0;
+
+              const baseDist = compassR * 0.2;
+              const startHubDist = compassR * 0.348;
+              const fullDist = compassR * 0.94;
+              const activeTipDist = startHubDist + (fullDist - startHubDist) * stretchP;
+
+              const sx = cx + dir.dx * baseDist;
+              const sy = cy + dir.dy * baseDist;
+              const startX = cx + dir.dx * startHubDist;
+              const startY = cy + dir.dy * startHubDist;
+              const fullX = cx + dir.dx * fullDist;
+              const fullY = cy + dir.dy * fullDist;
+              const tipX = cx + dir.dx * activeTipDist;
+              const tipY = cy + dir.dy * activeTipDist;
+
+              // Dashed outer track rail
+              ctx.save();
+              ctx.strokeStyle = `rgba(${stretchRgb}, 0.3)`;
+              ctx.lineWidth = 13;
+              ctx.lineCap = 'round';
+              ctx.setLineDash([4, 6]);
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(fullX, fullY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Filled stretched body
+              ctx.strokeStyle = stretchAccent;
+              ctx.globalAlpha = 0.85;
+              ctx.lineWidth = 9;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(tipX, tipY);
+              ctx.stroke();
+              ctx.globalAlpha = 1;
+
+              // End rim target ring
+              ctx.fillStyle = paperColor;
+              ctx.strokeStyle = stretchAccent;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(fullX, fullY, 8.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              // Tapered arrow at active tip
+              const arrowSpanDist = Math.max(24, activeTipDist - baseDist);
+              const tipRatio = Math.max(0.05, (arrowSpanDist - compassR * 0.14) / (compassR * 0.5));
+              drawTutorialArrow(
+                ctx,
+                cx,
+                cy,
+                compassR,
+                dir.dx,
+                dir.dy,
+                dir.angleRad,
+                0,
+                stretchAccent,
+                paperColor,
+                Math.min(1.12, tipRatio)
+              );
+
+              // Moving tip tracking halo (dashed when idle/missed, glowing crimson when tracking)
+              const haloTargetX = stretch.active ? tipX : startX;
+              const haloTargetY = stretch.active ? tipY : startY;
+              const ringPulse = stretch.active ? 0 : Math.sin(nowMs * 0.008) * 2.5;
+              ctx.beginPath();
+              ctx.arc(
+                haloTargetX,
+                haloTargetY,
+                (stretch.trackingNow ? 19 : 16) + ringPulse,
+                0,
+                Math.PI * 2
+              );
+              if (stretch.trackingNow) {
+                ctx.fillStyle = `rgba(${stretchRgb}, 0.2)`;
+                ctx.fill();
+                ctx.strokeStyle = stretchAccent;
+                ctx.lineWidth = 3;
+              } else {
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = stretchAccent;
+                ctx.lineWidth = 2.2;
+              }
+              ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.restore();
+
+              if (showDemoRef.current && !stretch.active) {
+                drawGhostStretch(ctx, cx, cy, compassR, dir.dx, dir.dy, stretchP, stretchRgb, paperColor);
+              }
+            } else if (curLesson === 5) {
               const elapsed = nowMs - timedRunRef.current.startedAtMs;
               const visible = timedRunRef.current.notes.filter(
                 (n) => !n.resolved && n.targetOffsetMs - elapsed <= APPROACH_MS && elapsed <= n.targetOffsetMs + MISS_MS
@@ -988,7 +1425,42 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     inkRef.current.startStroke(x, y, e.pressure || 0.6);
-    ptrRef.current = { isDown: true, downX: x, downY: y, liveDir: null };
+    ptrRef.current = { isDown: true, downX: x, downY: y, curX: x, curY: y, liveDir: null };
+
+    if (lesson === 4) {
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const compassR = Math.min(rect.width * 0.33, rect.height * 0.34, 108);
+      const radius = Math.max(40, compassR);
+      const dir = DIRECTIONS[2];
+      const relX = x - cx;
+      const relY = y - cy;
+      const alongNorm = (relX * dir.dx + relY * dir.dy) / radius;
+      const perpNorm = Math.abs(-relX * dir.dy + relY * dir.dx) / radius;
+      const nowMs = performance.now();
+
+      if (alongNorm >= 0.04 && alongNorm <= 0.66 && perpNorm <= 0.42) {
+        stretchRef.current = {
+          active: true,
+          startedAtMs: nowMs,
+          trackedMs: 0,
+          minProj: alongNorm,
+          maxProj: alongNorm,
+          lastMs: nowMs,
+          trackingNow: true,
+          warnedJumpEnd: false,
+        };
+        feedbackRef.current = null;
+      } else {
+        sfxRef.current?.playSfx('miss');
+        feedbackRef.current = {
+          text: tr('Start at inner ring', 'Empieza en la base'),
+          subtext: tr('Touch near base → and track slowly', 'Pulsa cerca de la base y sigue despacio'),
+          tone: 'miss',
+          createdAtMs: nowMs,
+        };
+      }
+    }
   };
 
   const handleMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -998,6 +1470,8 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
+    p.curX = x;
+    p.curY = y;
     inkRef.current.addPoint(x, y, e.pressure || 0.6);
     const dx = x - p.downX;
     const dy = y - p.downY;
@@ -1017,6 +1491,41 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
     p.isDown = false;
     p.liveDir = null;
 
+    const nowMs = performance.now();
+    if (lesson === 3) {
+      return;
+    }
+    if (lesson === 4) {
+      const stretch = stretchRef.current;
+      if (stretch.active) {
+        const STRETCH_DUR_MS = 1350;
+        const stretchP = (nowMs - stretch.startedAtMs) / STRETCH_DUR_MS;
+        const ratio = stretch.trackedMs / STRETCH_DUR_MS;
+        const passed = stretchP >= 0.88 && ratio >= 0.5 && stretch.minProj <= 0.62 && stretch.maxProj >= 0.7;
+        resetStretchState();
+        if (passed) {
+          const rect = canvas?.getBoundingClientRect();
+          const cx = rect ? rect.width / 2 : p.downX;
+          const cy = rect ? rect.height / 2 : p.downY;
+          const compassR = rect ? Math.min(rect.width * 0.33, rect.height * 0.34, 108) : 90;
+          fxRef.current.triggerBurst(cx + compassR * 0.94, cy, 'perfect', nowMs);
+          sfxRef.current?.playSfx('perfect');
+          feedbackRef.current = { text: tr('Perfect', 'Perfecto'), tone: 'good', createdAtMs: nowMs };
+          markLessonCompleted(4);
+          selectLesson(5);
+        } else {
+          sfxRef.current?.playSfx('miss');
+          feedbackRef.current = {
+            text: tr('Hold to the rim', 'Mantén hasta el borde'),
+            subtext: tr('Follow the moving tip all the way', 'Sigue la punta todo el recorrido'),
+            tone: 'miss',
+            createdAtMs: nowMs,
+          };
+        }
+      }
+      return;
+    }
+
     const rect = canvas?.getBoundingClientRect();
     const x = rect ? e.clientX - rect.left : p.downX;
     const y = rect ? e.clientY - rect.top : p.downY;
@@ -1026,7 +1535,6 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
 
     const swipeAngle = Math.atan2(dy, dx);
     const swipeDir = vectorToDirection(dx, dy);
-    const nowMs = performance.now();
 
     if (lesson === 0) {
       if (swipeDir === 0) {
@@ -1072,7 +1580,7 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
         sfxRef.current?.playSfx('miss');
         feedbackRef.current = { text: tr('Swipe →', 'Desliza →'), tone: 'miss', createdAtMs: nowMs };
       }
-    } else if (lesson === 3) {
+    } else if (lesson === 5) {
       const elapsed = nowMs - timedRunRef.current.startedAtMs;
       const candidate = timedRunRef.current.notes.find(
         (n) => !n.resolved && Math.abs(n.targetOffsetMs - elapsed) <= 320
@@ -1094,8 +1602,8 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
         const nextCount = timedHits + 1;
         setTimedHits(nextCount);
         if (nextCount >= TIMED_SEQUENCE.length) {
-          markLessonCompleted(3);
-          setLesson(4);
+          markLessonCompleted(5);
+          setLesson(6);
         }
       } else {
         fxRef.current.triggerBurst(x, y, 'miss', nowMs);
@@ -1135,7 +1643,7 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
               isDesk ? 'text-2xl leading-none text-[#171513]' : 'text-base font-semibold text-[#0A0A0A]'
             }`}
           >
-            {tr('Practice · 8 Directions (Swipe)', 'Práctica · 8 Direcciones (Deslizar)')}
+            {tr('Practice · 8 Directions', 'Práctica · 8 Direcciones')}
           </h2>
           <p
             className={
@@ -1144,22 +1652,23 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
                 : 'font-mono text-[11px] tabular-nums text-[#525252]'
             }
           >
-            {lesson < 4
-              ? tr(`Lesson ${lesson + 1} of 4`, `Lección ${lesson + 1} de 4`)
+            {lesson < 6
+              ? tr(`Lesson ${lesson + 1} of 6`, `Lección ${lesson + 1} de 6`)
               : tr('Completed', 'Completado')}
-            {lesson === 3 ? ` · ${timedHits}/${TIMED_SEQUENCE.length} ${tr('on beat', 'al ritmo')}` : ''}
+            {lesson === 3 ? ` · ${catchHits}/${CATCH_SEQUENCE.length} ${tr('held', 'mantenidos')}` : ''}
+            {lesson === 5 ? ` · ${timedHits}/${TIMED_SEQUENCE.length} ${tr('on beat', 'al ritmo')}` : ''}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          {isDesk && completedLessons.size === 4 && (
+          {isDesk && completedLessons.size === 6 && (
             <InkSealStamp
               text="✓"
               subtext={tr('Done', 'Listo')}
               className="-my-2 -rotate-6 text-[#9E2A2B] scale-[0.72]"
             />
           )}
-          {lesson < 3 && (
+          {lesson < 5 && (
             <button
               type="button"
               onClick={() => setShowDemo((v) => !v)}
@@ -1201,7 +1710,9 @@ function DirectionsTutorialSandbox({ theme = 'classic' }: { theme?: 'desk' | 'cl
             { id: 0, label: tr('1. Straight', '1. Recta') },
             { id: 1, label: tr('2. Diagonal', '2. Diagonal') },
             { id: 2, label: tr('3. Double ×2', '3. Doble ×2') },
-            { id: 3, label: tr('4. On beat', '4. Al ritmo') },
+            { id: 3, label: tr('4. Catch', '4. Mantener') },
+            { id: 4, label: tr('5. Stretch', '5. Estirar') },
+            { id: 5, label: tr('6. On beat', '6. Al ritmo') },
           ] as const
         ).map((tab) => {
           const isDone = completedLessons.has(tab.id);
@@ -2141,6 +2652,91 @@ function drawGhostSwipe(
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(gx, gy, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGhostCatch(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  compassR: number,
+  frac: number,
+  accentRgb: string,
+  paperColor: string
+) {
+  const dirA = DIRECTIONS[2];
+  const dirB = DIRECTIONS[3];
+  const dist = compassR * 0.88;
+  const ax = cx + dirA.dx * dist;
+  const ay = cy + dirA.dy * dist;
+  const bx = cx + dirB.dx * dist;
+  const by = cy + dirB.dy * dist;
+
+  let gx = ax;
+  let gy = ay;
+  if (frac > 0.45 && frac < 0.68) {
+    const t = (frac - 0.45) / 0.23;
+    const eased = t * t * (3 - 2 * t);
+    gx = ax + (bx - ax) * eased;
+    gy = ay + (by - ay) * eased;
+  } else if (frac >= 0.68) {
+    gx = bx;
+    gy = by;
+  }
+
+  const pulse = 0.5 + 0.5 * Math.sin(frac * Math.PI * 6);
+  ctx.save();
+  ctx.strokeStyle = `rgba(${accentRgb}, 0.4)`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(gx, gy, 10 + pulse * 5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = `rgba(${accentRgb}, 0.9)`;
+  ctx.strokeStyle = paperColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(gx, gy, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGhostStretch(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  compassR: number,
+  dx: number,
+  dy: number,
+  frac: number,
+  accentRgb: string,
+  paperColor: string
+) {
+  const startR = compassR * 0.348;
+  const endR = compassR * 0.94;
+  const dist = startR + (endR - startR) * Math.max(0, Math.min(1, frac));
+  const sx = cx + dx * startR;
+  const sy = cy + dy * startR;
+  const gx = cx + dx * dist;
+  const gy = cy + dy * dist;
+
+  ctx.save();
+  ctx.strokeStyle = `rgba(${accentRgb}, 0.26)`;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(sx, sy);
+  ctx.lineTo(gx, gy);
+  ctx.stroke();
+
+  ctx.fillStyle = `rgba(${accentRgb}, 0.92)`;
+  ctx.strokeStyle = paperColor;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(gx, gy, 7, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
